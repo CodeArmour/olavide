@@ -1,0 +1,25 @@
+id,cityId,name,cohabsCategory,description,visibility,capacity,createdAt
+clb_001,cty_bru,Run Club,Move,"Easy morning runs, all paces welcome.",membersOnly,50,2026-08-03 12:00:00
+clb_002,cty_bru,Padel Friends,Move,Doubles every Thursday evening.,membersOnly,20,2026-03-04 12:00:00
+clb_003,cty_bru,Founders Circle,Connect,Members building their own company.,membersOnly,20,2025-09-08 12:00:00
+clb_004,cty_bru,Language Exchange,Connect,Practise a language with other members.,membersOnly,20,2025-08-14 12:00:00
+clb_005,cty_par,Cooking Lab,Create,"One cuisine a month, cooked together.",membersOnly,30,2025-10-01 12:00:00
+clb_006,cty_par,Board Game Night,Connect,"Weekly board games, snacks included.",public,,2025-08-05 12:00:00
+clb_007,cty_par,Yoga at Home,Move,Sunday yoga in the living room.,membersOnly,20,2025-10-31 12:00:00
+clb_008,cty_par,Photo Walks,Create,Exploring the city with a camera.,public,50,2026-01-27 12:00:00
+clb_009,cty_lon,Photo Walks,Create,Exploring the city with a camera.,membersOnly,,2025-05-18 12:00:00
+clb_010,cty_lon,Book Club,Create,"One book a month, discussed over wine.",membersOnly,30,2025-09-17 12:00:00
+clb_011,cty_lon,Cooking Lab,Create,"One cuisine a month, cooked together.",public,30,2026-03-14 12:00:00
+clb_012,cty_lon,Founders Circle,Connect,Members building their own company.,membersOnly,30,2026-04-21 12:00:00
+clb_013,cty_nyc,Photo Walks,Create,Exploring the city with a camera.,membersOnly,30,2025-06-05 12:00:00
+clb_014,cty_nyc,Language Exchange,Connect,Practise a language with other members.,membersOnly,20,2026-09-22 12:00:00
+clb_015,cty_nyc,Yoga at Home,Move,Sunday yoga in the living room.,membersOnly,20,2025-04-26 12:00:00
+clb_016,cty_nyc,Padel Friends,Move,Doubles every Thursday evening.,membersOnly,30,2026-08-02 12:00:00
+clb_017,cty_mad,Photo Walks,Create,Exploring the city with a camera.,public,20,2025-10-13 12:00:00
+clb_018,cty_mad,Board Game Night,Connect,"Weekly board games, snacks included.",membersOnly,,2026-02-07 12:00:00
+clb_019,cty_mad,Language Exchange,Connect,Practise a language with other members.,membersOnly,30,2025-07-05 12:00:00
+clb_020,cty_mad,Yoga at Home,Move,Sunday yoga in the living room.,membersOnly,20,2026-10-01 12:00:00
+clb_021,cty_mil,Padel Friends,Move,Doubles every Thursday evening.,public,30,2026-04-21 12:00:00
+clb_022,cty_mil,Yoga at Home,Move,Sunday yoga in the living room.,membersOnly,50,2026-04-24 12:00:00
+clb_023,cty_mil,Language Exchange,Connect,Practise a language with other members.,public,50,2025-07-14 12:00:00
+clb_024,cty_mil,Photo Walks,Create,Exploring the city with a camera.,membersOnly,20,2025-09-14 12:00:00

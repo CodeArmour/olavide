@@ -1,0 +1,28 @@
+# Starts the mock database on your machine: docker compose up -d
+#   MySQL    127.0.0.1:3307  database cohabs_mock, user hackathon, password hackathon (local only)
+#   Adminer  http://localhost:8089 (a web UI: system MySQL, server mysql, same user and password)
+# The data loads the first time the container starts. To reload it: docker compose down -v && docker compose up -d
+services:
+  mysql:
+    image: mysql:8.4.3
+    environment:
+      MYSQL_DATABASE: cohabs_mock
+      MYSQL_USER: hackathon
+      MYSQL_PASSWORD: hackathon
+      MYSQL_ROOT_PASSWORD: hackathon-root
+    ports: ['127.0.0.1:3307:3306']
+    volumes:
+      - ./mysql:/docker-entrypoint-initdb.d:ro
+      - data:/var/lib/mysql
+    healthcheck:
+      test: ['CMD', 'mysqladmin', 'ping', '-h', '127.0.0.1', '-uhackathon', '-phackathon']
+      interval: 5s
+      retries: 20
+  adminer:
+    image: adminer:4.8.1
+    ports: ['127.0.0.1:8089:8080']
+    environment:
+      ADMINER_DEFAULT_SERVER: mysql
+    depends_on: { mysql: { condition: service_healthy } }
+volumes:
+  data:

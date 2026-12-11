@@ -1,0 +1,7 @@
+id,name,countryCode,currency,timezone
+cty_bru,Brussels,BE,EUR,Europe/Brussels
+cty_par,Paris,FR,EUR,Europe/Paris
+cty_lon,London,GB,GBP,Europe/London
+cty_nyc,New York,US,USD,America/New_York
+cty_mad,Madrid,ES,EUR,Europe/Madrid
+cty_mil,Milan,IT,EUR,Europe/Rome

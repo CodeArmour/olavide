@@ -1,0 +1,25 @@
+id,cityId,name,district,openingDate,bedrooms,bathrooms,totalSurface,energyClass,atmosphere,monthlyCharges
+hse_001,cty_bru,Ambiorix 37,Centre,2022-05-01,20,5,580,D,Creative,120
+hse_002,cty_bru,Botanique 247,Saint-Josse,2017-07-01,16,4,416,B,Professional,120
+hse_003,cty_bru,Chatelain 50,Ixelles,2021-07-01,19,6,551,C,Lively,120
+hse_004,cty_bru,Flagey 10,Ixelles,2020-06-01,15,8,465,B,Lively,120
+hse_005,cty_bru,Horta 187,Saint-Gilles,2017-01-01,13,4,416,A,Cosy,120
+hse_006,cty_bru,Jourdan 20,Etterbeek,2018-07-01,17,6,510,D,Professional,120
+hse_007,cty_bru,Parvis 16,Saint-Gilles,2018-08-01,21,11,504,C,Cosy,120
+hse_008,cty_bru,Passage du Nord 19,Centre,2024-08-01,60,30,1680,A,Cosy,120
+hse_009,cty_par,Belleville 56,19th,2026-07-01,26,9,702,C,Lively,120
+hse_010,cty_par,Buttes Chaumont 10,19th,2023-08-01,11,3,264,E,Lively,120
+hse_011,cty_par,Charonne 27,11th,2023-05-01,25,13,650,C,Cosy,120
+hse_012,cty_par,Gambetta 11,20th,2022-01-01,11,6,286,C,Lively,120
+hse_013,cty_par,Saint Maur 55,11th,2025-02-01,44,11,1100,E,Calm,120
+hse_014,cty_lon,Melrose 38,West Kensington,2024-05-01,12,4,372,B,Creative,150
+hse_015,cty_lon,Tooting 100,Tooting,2025-01-01,18,9,432,C,Lively,150
+hse_016,cty_lon,West Hampstead 75,West Hampstead,2025-05-01,28,7,728,C,Lively,150
+hse_017,cty_nyc,Bedford 267,Brooklyn,2023-08-01,24,8,744,C,Professional,180
+hse_018,cty_nyc,Crown Heights 907,Brooklyn,2022-09-01,24,8,696,C,Creative,180
+hse_019,cty_nyc,Lenox 122,Manhattan,2023-09-01,28,9,840,A,Lively,180
+hse_020,cty_nyc,Prospect 271,Brooklyn,2020-04-01,7,4,175,E,Creative,180
+hse_021,cty_mad,Azca 8,Tetuán,2023-02-01,16,5,384,C,Cosy,120
+hse_022,cty_mad,Olavide 12,Chamberí,2024-09-01,37,9,1258,A,Lively,120
+hse_023,cty_mil,Dateo 5,Città Studi,2024-08-01,27,14,783,E,Cosy,120
+hse_024,cty_mil,Bolivar 6,Napoli-Soderini,2025-06-01,26,9,728,C,Cosy,120
