@@ -2,7 +2,8 @@
 
 For the presenting team. Based on the implementation through Task 11, 12 December 2026. Rehearse on the exact deployment you will present; Tasks 12–14 remain separate validation and release work.
 
-**Demo:** https://olavide.vercel.app  
+**Demo:** https://olavide.vercel.app
+
 **Repository:** https://github.com/CodeArmour/olavide
 
 ## The story in one sentence
