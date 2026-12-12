@@ -35,5 +35,17 @@ Use Reset Demo to restore captured source-lease and room fields and remove demo 
 
 ## Browser evidence
 
-Verified conduct request and call slot in Ops; approved conduct transfer; rejected cooldown request with persisted explanation and member notification. Verified Chiara immediate cooldown and Ines Paris retention after Chiara claimed Room 35. At 390px, queue and signing dialog measured clientWidth=scrollWidth=375 (15px scrollbar); amounts and controls visible. [Queue desktop](screenshots/task-11/desktop.png), [queue mobile](screenshots/task-11/mobile.png), [retention](screenshots/task-11/retention.png), [signing mobile](screenshots/task-11/signing-mobile.png). Final review corrections explicitly restore signing-dialog focus after Escape/Close and completed signing, and replace stale House Dibs claims with a persisted transfer-completion state and stage-neutral notice copy. Final browser retest is pending controller verification.
+Verified conduct request and call slot in Ops; approved conduct transfer; rejected cooldown request with persisted explanation and member notification. Verified Chiara immediate cooldown and Ines Paris retention after Chiara claimed Room 35. At 390px, queue and signing dialog measured clientWidth=scrollWidth=375 (15px scrollbar); amounts and controls visible. [Queue desktop](screenshots/task-11/desktop.png), [queue mobile](screenshots/task-11/mobile.png), [retention](screenshots/task-11/retention.png), [signing mobile](screenshots/task-11/signing-mobile.png).
+
+Final browser retest passed at code commit `56e67ea`: Escape and Close returned focus to the exact Apply & Sign button; successful signing returned focus to the application heading after the room button disappeared. Ines's confirmed transfer replaced the old matches and remained confirmed after reload. Independent scoped re-review approved both corrections. The 89-test full suite and the 23-test focused fix checks passed, as did TypeScript, lint and the production build.
+
+## Batch decisions and follow-up
+
+- The user authorized Tasks 9–11 together. They used separate branches/PRs; 9 and 10 were manually merged before 11 was published. Worktrees and review artifacts are preserved for manual testing.
+- Actual market/review pages and their API entry points were included even where the plan's file map omitted them; this adds scoped UI files needed for manual acceptance.
+- Database suites ran sequentially because Reset Demo clears the shared synthetic database.
+- Exactly 180 elapsed days permits another autonomous transfer. The cooldown example adds one reset-safe synthetic historical switch; it appears in demo analytics.
+- Retention preserves the published departure and any signed replacement. A later destination requires coordination rather than changing those dates.
+- Tasks 12–14, production authentication, real identity verification, calendar invitations, an independent expiry scheduler, and currency conversion remain outside this batch. Calls are mock bookings, expiry is swept on reads, and deposits carry over without conversion.
+- Deferred test: explicitly assert that a destination later than the committed departure is rejected without changing the existing replacement, notice or destination. The production guard exists; add this focused regression during Task 12.
 
