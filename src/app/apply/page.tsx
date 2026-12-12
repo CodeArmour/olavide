@@ -22,13 +22,21 @@ function Workspace({
 }: Readonly<{ initialMemberId: string | null; focusFallback: () => void }>) {
   const [memberId, setMemberId] = useState(initialMemberId),
     [pool, setPool] = useState<Pool | null>(null),
+    [showPool, setShowPool] = useState(false),
     [loading, setLoading] = useState(Boolean(initialMemberId)),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     [formKey, setFormKey] = useState(0),
     [retry, setRetry] = useState(0);
+  const mounted = useRef(true);
   const signingTrigger = useRef<HTMLButtonElement | null>(null);
   const [signing, setSigning] = useState<RetentionMatch | null>(null);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
   useEffect(() => {
     const saved = new URLSearchParams(window.location.search).get("applicant");
     if (saved && /^usr_demo_[a-f0-9]{7}$/.test(saved)) setMemberId(saved);
@@ -69,16 +77,22 @@ function Workspace({
   }, [memberId, retry]);
   async function save(profile: NewcomerInput) {
     setBusy(true);
+    setShowPool(false);
     setError("");
     try {
-      const response = await fetch("/api/newcomers/profile", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...profile, memberId: memberId ?? undefined }),
-      });
+      const [response] = await Promise.all([
+        fetch("/api/newcomers/profile", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...profile, memberId: memberId ?? undefined }),
+        }),
+        new Promise((resolve) => setTimeout(resolve, 1000)),
+      ]);
       const data = await response.json();
       if (!response.ok) throw new Error(data.error);
+      if (!mounted.current) return;
       setPool(data);
+      setShowPool(true);
       setMemberId(data.memberId);
       if (data.memberId.startsWith("usr_demo_"))
         window.history.replaceState(
@@ -87,9 +101,10 @@ function Workspace({
           `/apply?applicant=${encodeURIComponent(data.memberId)}`,
         );
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Unable to save profile.");
+      if (mounted.current)
+        setError(e instanceof Error ? e.message : "Unable to save profile.");
     } finally {
-      setBusy(false);
+      if (mounted.current) setBusy(false);
     }
   }
   return (
@@ -99,20 +114,6 @@ function Workspace({
           Choose your next home, then the people and atmosphere that make it
           yours.
         </p>
-        <button
-          className="ops-action-button"
-          disabled={busy}
-          onClick={() => {
-            window.history.replaceState(null, "", "/apply");
-            setMemberId(null);
-            setPool(null);
-            setError("");
-            setLoading(false);
-            setFormKey((k) => k + 1);
-          }}
-        >
-          New applicant
-        </button>
       </div>
       {pool?.profile && (
         <p className="eyebrow">
@@ -153,8 +154,13 @@ function Workspace({
           onSubmit={save}
         />
       )}
-      {busy && <p role="status">Scoring available rooms…</p>}
-      {pool && !loading && !pool.signedLease && (
+      {busy && (
+        <div className="apply-pool-loading" role="status" aria-live="polite">
+          <span className="apply-spinner" aria-hidden="true" />
+          <span>Finding your best room matches…</span>
+        </div>
+      )}
+      {pool && showPool && !loading && !busy && !pool.signedLease && (
         <RoomPool
           matches={pool.matches}
           locationSource={pool.geocode?.source}

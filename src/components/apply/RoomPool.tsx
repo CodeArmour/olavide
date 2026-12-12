@@ -15,7 +15,7 @@ export function RoomPool({
         <p className="eyebrow">YOUR ROOM POOL</p>
         <h2 id="pool-heading">
           {matches.length
-            ? `${matches.length} rooms. Your kind of community.`
+            ? "A curated selection specially made for you, with love"
             : "No suitable rooms right now."}
         </h2>
         <p>

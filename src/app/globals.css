@@ -177,6 +177,8 @@ button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible
 .notice-results h3 {margin:8px 0;}
 .notice-match-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;}
 .notice-match {min-width:0;padding:18px;border:1px solid var(--portal-border);background:var(--portal-white);}
+.notice-match--highlight {border-color:#31734c;background:#eef8f0;}
+.notice-match--highlight dl {border-color:#c7e0ce;}
 .notice-match header {display:flex;align-items:start;justify-content:space-between;gap:12px;}
 .notice-match__score {font:700 36px/.9 var(--font-mono);letter-spacing:-.06em;}
 .notice-match__score small {font-size:12px;letter-spacing:0;}
@@ -322,6 +324,9 @@ button.blueprint-room:hover, button.blueprint-room:focus-visible { border-color:
 .apply-form{border:1px solid var(--portal-border);background:var(--portal-cream);}.apply-steps{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--portal-border);font:11px/1.3 var(--font-mono);text-transform:uppercase;}.apply-steps span{padding:16px;}.apply-steps [aria-current]{background:var(--portal-yellow);font-weight:700;}
 .apply-form fieldset{margin:0;padding:20px;border:0;min-width:0;}.apply-fields{display:grid;grid-template-columns:1fr 1fr;gap:18px;}.apply-fields[hidden]{display:none;}.apply-fields label{display:grid;gap:8px;font-size:13px;font-weight:600;}.apply-wide{grid-column:1/-1;}.apply-form input,.apply-form select,.apply-form textarea{min-width:0;width:100%;min-height:44px;padding:10px;border:1px solid var(--portal-border);border-radius:0;background:white;color:black;font:14px var(--font-sans);}.apply-form input:focus-visible,.apply-form textarea:focus-visible{outline:2px solid black;outline-offset:3px;}.apply-form input[readonly]{background:#f0ece7;}.apply-form small{font-size:11px;line-height:1.4;color:var(--portal-muted);font-weight:400;}
 .apply-form footer{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:10px;padding:20px;border-top:1px solid var(--portal-border);}.apply-primary{min-height:44px;padding:10px 16px;border:1px solid black;background:var(--portal-yellow);color:black;font-size:13px;font-weight:700;cursor:pointer;}.apply-primary:disabled{opacity:.6;cursor:progress;}.apply-pool{display:grid;gap:18px;}.apply-pool h2{margin:8px 0;font:700 24px/1.1 var(--font-mono);text-transform:uppercase;letter-spacing:-.05em;}.apply-pool header>p:not(.eyebrow){color:var(--portal-muted);font-size:13px;line-height:1.5;}
+.apply-pool-loading{display:flex;align-items:center;justify-content:center;gap:12px;padding:32px 20px;border:1px solid var(--portal-border);background:var(--portal-cream);font:600 13px/1.4 var(--font-mono);text-transform:uppercase;letter-spacing:.04em;}
+.apply-spinner{width:20px;height:20px;border:2px solid var(--portal-border);border-top-color:var(--portal-black);border-radius:50%;animation:apply-spin .7s linear infinite;}
+@keyframes apply-spin{to{transform:rotate(360deg);}}
 @media(max-width:600px){.apply-fields{grid-template-columns:1fr;}.apply-form fieldset,.apply-form footer{padding:16px;}.apply-form footer button{width:100%;}}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
@@ -342,8 +347,24 @@ button.blueprint-room:hover, button.blueprint-room:focus-visible { border-color:
 .market-toolbar label { display: grid; gap: 8px; min-width: 180px; }
 .market-toolbar select { min-height: 44px; border: 1px solid var(--portal-black); padding: 8px 12px; background: var(--portal-white); }
 .market-fast-forward { margin-top: 12px; max-width: 240px; white-space: normal; }
+.room-match-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  min-width: 0;
+}
+.room-match-card .notice-match {
+  flex: 1;
+}
+.room-match-card--highlight {
+  background: #eef8f0;
+}
 .room-sign-action {
-  margin: 0 16px 16px;
+  align-self: flex-start;
+  margin: 12px 0 0;
+}
+.new-push-room .room-sign-action {
+  margin: 12px 18px 18px;
 }
 .signing-dialog {
   width: min(540px, calc(100vw - 32px));

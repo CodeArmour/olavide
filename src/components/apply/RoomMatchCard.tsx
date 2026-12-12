@@ -9,12 +9,21 @@ export function RoomMatchCard({
   index: number;
   onSign?: (match: RetentionMatch, trigger: HTMLButtonElement) => void;
 }>) {
+  const isTopMatch = match.totalScore >= 90;
+  const wrapperClass = [
+    "room-match-card",
+    match.isNewPush ? "new-push-room" : "",
+    match.isNewPush && isTopMatch ? "room-match-card--highlight" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
   return (
-    <div className={match.isNewPush ? "new-push-room" : undefined}>
+    <div className={wrapperClass}>
       {match.isNewPush && (
         <p className="new-push-badge">NEWLY FREED · NEW MATCH FOR YOU</p>
       )}
-      <MatchCard match={match} index={index} />
+      <MatchCard match={match} index={index} highlight={isTopMatch} />
       {onSign && match.applicationId && (
         <button
           type="button"

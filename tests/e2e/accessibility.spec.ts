@@ -267,7 +267,6 @@ test("failure states: loading, empty, validation, disconnected DB, geocode fallb
 
   // Client-side form validation on /apply prevents advancing step 1 with invalid email
   await page.goto("/apply");
-  await page.getByRole("button", { name: "New applicant", exact: true }).click();
   await page.getByLabel("First name").fill("QA");
   await page.getByLabel("Last name").fill("Tester");
   await page.getByLabel("Email").fill("not-an-email");
@@ -318,6 +317,15 @@ test("failure states: loading, empty, validation, disconnected DB, geocode fallb
   };
   const contested = pool.matches[0];
 
+  await page
+    .getByRole("button", { name: "Next · House vibe →", exact: true })
+    .click();
+  await page
+    .getByRole("button", {
+      name: "Save preferences & find rooms →",
+      exact: true,
+    })
+    .click();
   await page
     .getByRole("button", {
       name: `Apply & Sign room ${contested.number} at ${contested.houseName}`,
