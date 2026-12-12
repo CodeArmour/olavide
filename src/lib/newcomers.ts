@@ -311,6 +311,18 @@ export async function saveNewcomerProfile(raw: NewcomerInput) {
       const existing = await tx.applicantPreference.findFirst({
         where: { memberId: member.id },
       });
+      // Editing a supplied application creates a recoverable demo application.
+      // Keep pending push identities attached to the applicant's current pool.
+      if (existing && existing.applicationId !== application.id)
+        await tx.roomProposal.updateMany({
+          where: {
+            memberId: member.id,
+            applicationId: existing.applicationId,
+            source: "dynamic_push",
+            status: { in: ["proposed", "viewed"] },
+          },
+          data: { applicationId: application.id },
+        });
       const prefs = {
         memberId: member.id,
         applicationId: application.id,
@@ -344,18 +356,28 @@ export async function saveNewcomerProfile(raw: NewcomerInput) {
         where: { memberId },
       });
       for (const match of pool.matches) {
-        if (
-          await tx.roomProposal.findFirst({
-            where: {
-              memberId,
-              applicationId: pref.applicationId,
-              roomId: match.roomId,
-              source: "dynamic_push",
-              status: { in: ["proposed", "viewed"] },
-            },
-          })
-        )
+        const pushed = await tx.roomProposal.findFirst({
+          where: {
+            memberId,
+            applicationId: pref.applicationId,
+            roomId: match.roomId,
+            source: "dynamic_push",
+            status: { in: ["proposed", "viewed"] },
+          },
+        });
+        const scoring = {
+          matchScore: match.totalScore,
+          scoreBreakdown: { ...match.breakdown, snapshot: match },
+          distanceKm: match.distanceKm,
+          aiReason: match.aiReason,
+        };
+        if (pushed) {
+          await tx.roomProposal.update({
+            where: { id: pushed.id },
+            data: scoring,
+          });
           continue;
+        }
         await tx.roomProposal.create({
           data: {
             id: shortId("offer"),
@@ -363,10 +385,7 @@ export async function saveNewcomerProfile(raw: NewcomerInput) {
             roomId: match.roomId,
             applicationId: pref.applicationId,
             source: "newcomer_form",
-            matchScore: match.totalScore,
-            scoreBreakdown: { ...match.breakdown, snapshot: match },
-            distanceKm: match.distanceKm,
-            aiReason: match.aiReason,
+            ...scoring,
             status: "proposed",
           },
         });
