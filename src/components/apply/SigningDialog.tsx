@@ -31,7 +31,7 @@ export function SigningDialog({
   const [signed, setSigned] = useState(false);
   useEffect(() => {
     const node = dialog.current;
-    node?.showModal();
+    if (node && !node.open) node.showModal();
     return () => node?.close();
   }, []);
   useEffect(() => {

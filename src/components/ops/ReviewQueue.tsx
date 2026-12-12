@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ReviewDecisionDialog } from "./ReviewDecisionDialog";
 type Review = {
   id: string;
@@ -36,6 +36,22 @@ export function ReviewQueue() {
     request: Review;
     decision: "approve" | "reject";
   } | null>(null);
+  const triggerRef = useRef<HTMLElement | null>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const openDecision = (request: Review, decision: "approve" | "reject") => {
+    triggerRef.current =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
+    setSelected({ request, decision });
+  };
+  const closeDecision = () => {
+    setSelected(null);
+    requestAnimationFrame(() => {
+      if (triggerRef.current?.isConnected) triggerRef.current.focus();
+      else headingRef.current?.focus();
+    });
+  };
   const reload = useCallback(async () => {
     setLoading(true);
     setError("");
@@ -61,13 +77,16 @@ export function ReviewQueue() {
       <header className="ops-section-header">
         <div>
           <p className="eyebrow">TRANSFER GUARDRAILS</p>
-          <h1>Human Review Queue</h1>
+          <h1 ref={headingRef} tabIndex={-1}>
+            Human Review Queue
+          </h1>
           <p>
             Review conduct context or complete a 15-min switch interview before
             approving. Rooms stay open until a lease is signed.
           </p>
         </div>
         <button
+          type="button"
           className="ops-action-button"
           disabled={loading}
           onClick={() => void reload()}
@@ -151,18 +170,16 @@ export function ReviewQueue() {
             {["pending_review", "call_scheduled"].includes(r.status) && (
               <div className="transfer-actions">
                 <button
+                  type="button"
                   className="ops-action-button dibs-primary"
-                  onClick={() =>
-                    setSelected({ request: r, decision: "approve" })
-                  }
+                  onClick={() => openDecision(r, "approve")}
                 >
                   Review & approve
                 </button>
                 <button
+                  type="button"
                   className="ops-action-button"
-                  onClick={() =>
-                    setSelected({ request: r, decision: "reject" })
-                  }
+                  onClick={() => openDecision(r, "reject")}
                 >
                   Reject request
                 </button>
@@ -176,7 +193,7 @@ export function ReviewQueue() {
           requestId={selected.request.id}
           memberName={memberName(selected.request)}
           decision={selected.decision}
-          onClose={() => setSelected(null)}
+          onClose={closeDecision}
           onComplete={reload}
         />
       )}
