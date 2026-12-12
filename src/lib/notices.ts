@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { notifyHouseDibs } from "./cascade";
 import { Prisma } from "@prisma/client";
 import { prisma } from "./prisma";
 import { captureBaselinePatch } from "./demo-reset";
@@ -336,6 +337,7 @@ export async function submitNotice(raw: NoticeInput) {
           createdAt: now,
         },
       });
+      await notifyHouseDibs(tx, cascade, input.memberId);
       const matches = await findMatches(
         tx,
         input,
