@@ -158,7 +158,7 @@ Tests:
 
 ## Master Checklist
 
-- [ ] Task 0 — Contract and design alignment
+- [~] Task 0 — Contract and design alignment
 - [ ] Task 1 — Runnable foundation and verified MySQL connection
 - [ ] Task 2 — Idempotent demo reset and hero personas
 - [ ] Task 3 — Portal-native shell and persona switching
@@ -193,13 +193,13 @@ Tests:
 - Consumes: the three source documents.
 - Produces: one unambiguous product contract used by every later task.
 
-- [ ] Confirm DESIGN.md is the visual authority over the older palette in SPECS.md.
-- [ ] Confirm 9 additive tables, including demo_baseline_patches.
-- [ ] Confirm the MVP golden path uses Olavide 12, Ines García, Chiara Dubois, and Emma Dupont.
-- [ ] Confirm no real authentication is required; personas are selected from synthetic data.
-- [ ] Add the repository pull-request template using the required summary, scope, verification, manual-test, evidence, limitations, and rollback sections.
-- [ ] Record any user corrections directly in the source documents.
-- [ ] Run document consistency checks with rg and git diff --check.
+- [x] Confirm DESIGN.md is the visual authority over the older palette in SPECS.md.
+- [x] Confirm 9 additive tables, including demo_baseline_patches.
+- [x] Confirm the MVP golden path uses Olavide 12, Ines García, Chiara Dubois, and Emma Dupont.
+- [x] Confirm no real authentication is required; personas are selected from synthetic data.
+- [x] Add the repository pull-request template using the required summary, scope, verification, manual-test, evidence, limitations, and rollback sections.
+- [x] Record any user corrections directly in the source documents.
+- [x] Run document consistency checks with rg and git diff --check.
 
 **Manual acceptance:**
 

@@ -10,6 +10,13 @@
 
 **Cohabs Cascade** is an automated, two-stage room attribution and AI matchmaking platform that unifies **same-house priority swaps**, **self-serve cross-house/cross-city retention**, **AI-matched newcomer onboarding**, and **employee vacancy command** on top of Cohabs's live MySQL schema.
 
+### Locked Implementation Decisions
+
+- **Visual source of truth:** [`DESIGN.md`](./DESIGN.md) overrides older palette, typography, radius, spacing, and component suggestions in this specification. The application uses the verified Cohabs Hackathon portal language: `#FEFF77` yellow, square edges, flat bordered panels, Satoshi-style body text, and Geist Mono-style operational text.
+- **Database scope:** The 11 supplied Cohabs tables remain structurally unchanged. Cascade adds **9 tables**: the 8 workflow tables plus `demo_baseline_patches`, which makes Reset Demo recoverable.
+- **Demo access:** The hackathon prototype has no real authentication. A zero-login persona switcher selects only synthetic mock-data personas; production authentication is explicitly outside the MVP.
+- **Golden path personas:** The primary demo is fixed to Cohabs Ops, Ines García, Chiara Dubois, and Emma Dupont in the Olavide 12 notice → House Dibs → domino cascade → newcomer signing story.
+
 ### Real Pain Points Proven by `cohabs-mock-data` (Snapshot Date: `2026-12-11`)
 | Metric in Mock Data | Business & Member Impact |
 |---|---|
@@ -135,7 +142,7 @@ Every candidate-room pair is scored transparently across **4 weighted factors** 
   - Updating `rooms.availabilityDate` when a notice is given or a room is attributed.
   - Creating/updating newcomer `members` (`usr_demo_...`) & `applications` (`app_demo_...`).
 
-### 8 Additive Tables (Created via Prisma `db push` / SQL)
+### 9 Additive Tables (Created via Prisma `db push` / SQL)
 
 | Table | Purpose | Key Columns |
 |---|---|---|
@@ -147,6 +154,7 @@ Every candidate-room pair is scored transparently across **4 weighted factors** 
 | `member_writeups` | Housemate incident / conduct history gating 1-click transfers | `id`, `memberId`, `houseId`, `category` (`theft` \| `cleanliness` \| `noise` \| `house_rules` \| `other`), `severity` (`warning` \| `serious`), `summary`, `reportedAt`, `resolved` |
 | `transfer_requests` | Gated transfer requests requiring human review or 15-min interview | `id`, `memberId`, `fromRoomId`, `fromLeaseId`, `toRoomId`, `cascadeId`, `reviewReason` (`writeup_history` \| `six_month_cooldown`), `status` (`pending_review` \| `call_scheduled` \| `approved` \| `rejected`), `preferredCallSlot`, `reviewNotes`, `createdAt`, `updatedAt` |
 | `notifications` | In-app notifications per persona | `id`, `memberId`, `type` (`house_dibs_priority` \| `house_dibs_open` \| `exit_match` \| `dynamic_room_push` \| `transfer_confirmed` \| `review_required` \| `room_taken`), `title`, `body`, `roomId`, `cascadeId`, `read`, `createdAt` |
+| `demo_baseline_patches` | Original supplied-row values required for an idempotent demo reset | `id`, `tableName`, `recordId`, `field`, `originalValue`, `createdAt` |
 
 ### 1-Click Reset Demo (`POST /api/demo/reset`)
 - Deletes all rows in the additive tables + any `les_demo_*`, `app_demo_*`, `usr_demo_*` records.
@@ -202,18 +210,15 @@ All `POST`/`PATCH` routes validate payloads with **Zod** (`src/lib/validation.ts
 
 ## 6. Frontend Structure, UX Flows & Design System
 
-### Visual Identity — Cohabs Editorial Minimalist
-- **Palette:**
-  - Background Canvas: Warm Off-White / Cream `#F8F6F1`
-  - Surface Cards: Crisp White `#FFFFFF` with `1px solid #E5E2DC` (or bold `#111111` active borders)
-  - Primary Ink: Deep Charcoal `#111111`, Secondary Muted `#64615B`
-  - Brand Highlight: **Cohabs Yellow `#F5FF00`** (active tabs, ⚡ 1-Click badges, primary callouts, `NEW MATCH` pills)
-  - Semantic Status Colors:
-    - `House Dibs (Stage 1)`: Amber `#D97706` / `#FEF3C7`
-    - `Live Market (Stage 2)`: Emerald `#059669` / `#D1FAE5`
-    - `Attributed / Signed`: Ink `#111111` / `#F5FF00`
-    - `Vacant / Urgent`: Coral `#DC2626` / `#FEE2E2`
-- **Typography:** Clean sans-serif (`Inter` / `Plus Jakarta Sans`) + monospace (`JetBrains Mono`) for scores, dates, KPIs, and countdown timers.
+### Visual Identity — Cohabs Hackathon Portal Native
+
+[`DESIGN.md`](./DESIGN.md) is authoritative for implementation. The compact contract is:
+
+- **Palette:** white `#FFFFFF` canvas, black `#000000` ink, electric yellow `#FEFF77` emphasis, linen `#FAF0E6` and cream `#FCF6F0` warm surfaces, border `#E5DED8`, and muted text `#6F6A63`.
+- **Typography:** Satoshi-style sans-serif for body and interface text; Geist Mono-style monospace for headings, labels, dates, scores, KPIs, and countdowns. Use the licensed font only when supplied; otherwise use the fallbacks defined in `DESIGN.md`.
+- **Geometry:** square controls and panels, `1px` rules, no normal card shadows, and no pill-shaped primary controls.
+- **Emphasis:** use yellow for one priority item per screen. Status always includes text or an icon and never relies on color alone.
+- **Responsive shell:** approximately `256px` desktop sidebar, compact mobile top bar, `24px` desktop content padding, and `16px` mobile content padding.
 
 ### Persistent Top Navigation Bar (Zero-Login Persona Switcher)
 - **Left:** Cohabs Cascade logo + View tabs (`Ops Command` | `Member Hub` | `Newcomer Portal`)
@@ -280,7 +285,7 @@ All `POST`/`PATCH` routes validate payloads with **Zod** (`src/lib/validation.ts
 ├── cohabs-mock-data/            # Provided mock data + Docker MySQL (running on :3307)
 ├── package.json                 # Next.js 15, Tailwind, Prisma, Zod, Lucide, OpenAI
 ├── prisma/
-│   └── schema.prisma            # 11 existing tables + 8 additive tables (+ demo_baseline_patches)
+│   └── schema.prisma            # 11 existing tables + 9 additive tables (including demo_baseline_patches)
 └── src/
     ├── app/
     │   ├── layout.tsx           # Persistent Top-Bar Role Switcher + Notification Bell
@@ -303,7 +308,7 @@ All `POST`/`PATCH` routes validate payloads with **Zod** (`src/lib/validation.ts
 ### Time-Boxed Execution Milestones (01:50 → 12:00)
 | Window | Milestone | Deliverable |
 |---|---|---|
-| **01:50 – 02:45** | **1. Foundation & Prisma** | Init Next.js + Tailwind + Prisma + Zod at root, pull/map MySQL schema, push 8 additive tables, verify live DB queries + Reset Demo endpoint. |
+| **01:50 – 02:45** | **1. Foundation & Prisma** | Init Next.js + Tailwind + Prisma + Zod at root, pull/map MySQL schema, push 9 additive tables, verify live DB queries + Reset Demo endpoint. |
 | **02:45 – 04:15** | **2. Core Engines & APIs** | Build `house-coordinates.ts`, `geocode.ts`, `matchmaker.ts` (Hybrid + OpenAI fallback), `cascade.ts` (2-stage state machine + transactional first-to-sign), and all API routes. |
 | **04:15 – 06:30** | **3. Ops Command Center** | Top-Bar Persona Switcher + Notification Bell + `/ops` KPI bar, Vacancy List with expandable Candidate Dropdown, and Floor-by-Floor House Blueprint + Chemistry DNA. |
 | **06:30 – 08:30** | **4. Member & Newcomer Flows** | `/member` (My House Priority Dibs, Self-Serve Explorer, Give Notice + Exit Interception, ⚡ 1-Click Express Transfer) + `/apply` (Zod Vibe Form, Dynamic AI Pool, 2-Step Sign-Up). |
