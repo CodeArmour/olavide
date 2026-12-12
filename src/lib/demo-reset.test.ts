@@ -52,6 +52,33 @@ describe("resetDemo", () => {
     ]);
   });
 
+  it("commits the reset when hosted database latency exceeds five seconds", async () => {
+    // Keep Prisma's real transaction and queries; delay the first query to
+    // reproduce the hosted P2028 failure without touching the hosted database.
+    const delayedClient = prisma.$extends({
+      query: {
+        demoBaselinePatch: {
+          async findMany({ args, query }) {
+            await new Promise((resolve) => setTimeout(resolve, 5200));
+            return query(args);
+          },
+        },
+      },
+    });
+
+    // The extension preserves the API resetDemo uses; Prisma's extended-client
+    // type omits unrelated lifecycle methods from the base client type.
+    const result = await resetDemo(delayedClient as unknown as typeof prisma);
+
+    expect(result).toMatchObject({ preferencesSeeded: 3, writeupsSeeded: 2 });
+    expect(await prisma.applicantPreference.count()).toBe(3);
+    expect(await prisma.memberWriteup.count()).toBe(2);
+    expect(await prisma.demoBaselinePatch.count()).toBe(0);
+    expect(
+      await prisma.lease.count({ where: { id: "les_demo_cool" } }),
+    ).toBe(1);
+  }, 20000);
+
   it("restores a recorded supplied-room baseline during reset", async () => {
     const roomId = "rom_0490";
     const patchId = "patch_demo_task2_room";
