@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cohabs Cascade — Android Member Workflow Mockups</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    .cohabs-serif {
+      font-family: Georgia, "Times New Roman", Cambria, serif;
+    }
+    .cohabs-sans {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    .cohabs-screen {
+      background-color: #FAF2E8;
+      color: #121212;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+    .cohabs-pill-cta {
+      background-color: #B7CCFD;
+      color: #111111;
+      border: 1.5px solid #111111;
+      box-shadow: 0 3px 0 #111111;
+      border-radius: 9999px;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .cohabs-pill-cta:hover {
+      background-color: #A9C2FC;
+    }
+    .cohabs-pill-cta:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #111111;
+    }
+    .cohabs-pill-secondary {
+      background-color: #FFFFFF;
+      color: #111111;
+      border: 1px solid #DDD4CA;
+      border-radius: 9999px;
+    }
+    .cohabs-divider {
+      border-color: #DDD4CA;
+    }
+    .cohabs-ticket-dotted {
+      border-top: 2px dotted #E2D9CE;
+    }
+    .phone-bezel {
+      width: 375px;
+      height: 790px;
+      border-radius: 40px;
+      border: 8px solid #1C1C1E;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+      overflow: hidden;
+      background-color: #FAF2E8;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    .mini-phone {
+      width: 320px;
+      height: 675px;
+      border-radius: 30px;
+      border: 6px solid #1C1C1E;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.18);
+      overflow: hidden;
+      background-color: #FAF2E8;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .screen-scroll {
+      overflow-y: auto;
+      scrollbar-width: none;
+    }
+    .screen-scroll::-webkit-scrollbar {
+      display: none;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen">
+  <div class="max-w-7xl mx-auto px-5 py-6 space-y-6">
+    <!-- Top Controls Header -->
+    <header class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[var(--border)]">
+      <div>
+        <p class="text-xs font-mono uppercase tracking-wider text-[var(--muted-foreground)]">
+          Olavide · Cohabs Cascade · Android Native UI
+        </p>
+        <h1 class="text-xl font-semibold tracking-tight mt-0.5">
+          Member Workflow — Android Interactive Mockups
+        </h1>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="btn-mode-interactive"
+          class="px-3.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] transition">
+          Interactive Phone
+        </button>
+        <button id="btn-mode-grid"
+          class="px-3.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-90 transition">
+          All Screens Grid
+        </button>
+        <button id="btn-reset"
+          class="px-3 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition">
+          Reset flow
+        </button>
+      </div>
+    </header>
+
+    <!-- INTERACTIVE PHONE VIEW -->
+    <main id="view-interactive" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Left Journey Stepper -->
+      <aside class="lg:col-span-5 space-y-3">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-semibold">Cascade Journey Steps</h2>
+            <span class="text-xs text-[var(--muted-foreground)]">Synthetic data only</span>
+          </div>
+          <div id="step-list" class="space-y-2"></div>
+        </div>
+
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
+          <h3 class="text-xs font-mono uppercase tracking-wider text-[var(--muted-foreground)]">
+            Matched Cohabs Android Patterns
+          </h3>
+          <ul class="text-xs space-y-1.5 text-[var(--muted-foreground)] leading-relaxed">
+            <li><strong class="text-[var(--foreground)]">Canvas &amp; Palette:</strong> Warm linen <code class="px-1 py-0.5 rounded bg-[var(--background)]">#FAF2E8</code>, mint <code class="px-1 py-0.5 rounded bg-[var(--background)]">#BEE3CE</code>, periwinkle CTA <code class="px-1 py-0.5 rounded bg-[var(--background)]">#B7CCFD</code>, electric yellow highlight <code class="px-1 py-0.5 rounded bg-[var(--background)]">#FEFF77</code>.</li>
+            <li><strong class="text-[var(--foreground)]">Native Placement:</strong> Priority Queue inside <strong class="text-[var(--foreground)]">Home</strong>, House Dibs inside <strong class="text-[var(--foreground)]">Feed</strong> + Ask Alfred, Give Notice &amp; Lease inside <strong class="text-[var(--foreground)]">You → My stay</strong>, Newcomer match inside <strong class="text-[var(--foreground)]">Community</strong>.</li>
+            <li><strong class="text-[var(--foreground)]">Tactile Controls:</strong> Signature black-outlined pill CTA with solid drop offset, perforated ticket confirmation card, 5-tab bar with 2px black active bar.</li>
+          </ul>
+        </div>
+      </aside>
+
+      <!-- Right Interactive Android Device -->
+      <section class="lg:col-span-7 flex flex-col items-center">
+        <div class="phone-bezel cohabs-screen" id="interactive-phone"></div>
+        <p id="phone-caption" class="text-xs text-[var(--muted-foreground)] mt-3 text-center max-w-md"></p>
+      </section>
+    </main>
+
+    <!-- ALL 5 SCREENS GRID VIEW -->
+    <section id="view-grid" class="hidden space-y-4">
+      <p class="text-xs text-[var(--muted-foreground)]">
+        Full member workflow overview (synthetic personas: Chiara Dubois, Ines García, Emma Dupont). Click any screen to open it in Interactive Phone mode.
+      </p>
+      <div id="grid-container" class="flex flex-wrap justify-center gap-6"></div>
+    </section>
+  </div>
+
+  <script>
+    const state = {
+      step: 0,
+      mode: "interactive",
+      watched: [],
+      popupRoom: 35,
+      chiaraSwapped: false,
+      emmaSigned: false,
+    };
+
+    // Synthetic Olavide 12 rooms (hackathon mock dataset): [number, floor, m², rent, bathroom]
+    const ROOM_DATA = [
+      [1,0,10,930,"Shared bath"],[2,0,21,1270,"Private bath"],[3,0,18,830,"Private shower"],[4,0,15,760,"Shared bath"],[5,0,10,880,"Shared bath"],
+      [6,1,16,1010,"Private bath"],[7,1,10,740,"Private shower"],[8,1,19,940,"Shared bath"],[9,1,17,690,"Shared bath"],[10,1,11,810,"Shared bath"],
+      [11,2,18,1000,"Shared bath"],[12,2,13,1020,"Shared bath"],[13,2,15,660,"Shared bath"],[14,2,18,580,"Private bath"],[15,2,10,740,"Shared bath"],
+      [16,3,10,1050,"Private bath"],[17,3,9,1060,"Shared bath"],[18,3,19,880,"Shared bath"],[19,3,14,830,"Shared bath"],[20,3,21,1420,"Private bath"],
+      [21,4,11,590,"Shared bath"],[22,4,11,1100,"Private shower"],[23,4,19,1050,"Private bath"],[24,4,10,1020,"Shared bath"],[25,4,9,720,"Shared bath"],
+      [26,5,15,720,"Private bath"],[27,5,15,1160,"Private shower"],[28,5,15,880,"Shared bath"],[29,5,13,830,"Shared bath"],[30,5,29,1350,"Private bath"],
+      [31,5,12,1080,"Shared bath"],[32,5,18,730,"Shared bath"],[33,5,13,950,"Shared bath"],[34,5,17,1120,"Shared bath"],[35,5,10,1300,"Private bath"],
+      [36,5,10,740,"Shared bath"],[37,5,19,790,"Private bath"],
+    ];
+    const YOUR_ROOM = 18;
+    const OPENING_SOON = [9, 25, 29];
+    const floorLabel = (f) => (f === 0 ? "Ground floor" : `Floor ${f}`);
+    const FLOORS = [5, 4, 3, 2, 1, 0].map((f) => ({
+      label: floorLabel(f),
+      rooms: ROOM_DATA.filter((r) => r[1] === f).map((r) => r[0]),
+    }));
+    function roomInfo(n) {
+      const [, floor, surface, rent, bath] = ROOM_DATA.find((r) => r[0] === n);
+      return {
+        floorLabel: floorLabel(floor),
+        surface,
+        rent,
+        bath,
+        state: n === YOUR_ROOM ? "yours" : OPENING_SOON.includes(n) ? "soon" : "occupied",
+      };
+    }
+
+    const STEPS = [
+      {
+        id: 0,
+        screen: "landing",
+        tab: "home",
+        persona: "Chiara Dubois",
+        role: "Olavide 12 · Room #18",
+        title: "1a. House landing → Switch room",
+        desc: "Chiara scrolls her Home tab for Olavide 12; below House services, a new Switch room button opens the house blueprint.",
+      },
+      {
+        id: 1,
+        screen: "blueprint",
+        tab: "home",
+        persona: "Chiara Dubois",
+        role: "Olavide 12 · Room #18",
+        title: "1b. Browse every room",
+        desc: "All six floors and 37 rooms of Olavide 12. Every room is tappable; her own room and rooms opening soon are marked.",
+      },
+      {
+        id: 2,
+        screen: "popup",
+        tab: "home",
+        persona: "Chiara Dubois",
+        role: "Olavide 12 · Room #18",
+        title: "1c. Room pop-up & Priority Queue",
+        desc: "Tapping a room opens its details sheet. Chiara joins the private Priority Queue for Room #35.",
+      },
+      {
+        id: 3,
+        screen: "notice",
+        tab: "you",
+        persona: "Ines García",
+        role: "Olavide 12 · Room #35",
+        title: "2. Give Notice & Paris Matches",
+        desc: "Ines opens You → My stay → Give notice (Paris · 10 Jan 2027) and sees ranked Cohabs retention matches.",
+      },
+      {
+        id: 4,
+        screen: "transfer",
+        tab: "you",
+        persona: "Ines García",
+        role: "Saint Maur 55 · Room #8",
+        title: "3. Express Transfer Confirmed",
+        desc: "Ines's new Paris lease is signed in My stay with deposit carry-over and 6-month cooldown visible.",
+      },
+      {
+        id: 5,
+        screen: "dibs",
+        tab: "feed",
+        persona: "Chiara Dubois",
+        role: "Olavide 12 · Room #18",
+        title: "4. 48h House Dibs Claim & Swap",
+        desc: "Chiara receives a House Dibs priority alert in Feed and confirms her instant swap into Room #35.",
+      },
+      {
+        id: 6,
+        screen: "emma",
+        tab: "community",
+        persona: "Emma Dupont",
+        role: "Madrid Newcomer",
+        title: "5. Newly Freed Match & Sign",
+        desc: "After Ops promotes Room #18 to Live Market, Emma gets a pushed match card and signs online.",
+      },
+    ];
+
+    function smileySvg(size = 24, stroke = "#111111") {
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="18" cy="18" r="17" fill="#FFFFFF" stroke="#DDD4CA" stroke-width="1.2"/>
+          <path d="M10.5 14.5C11.2 16.5 13.8 16.5 14.5 14.5" stroke="${stroke}" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M21.5 14.5C22.2 16.5 24.8 16.5 25.5 14.5" stroke="${stroke}" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M11 20.5C12.8 25.2 23.2 25.2 25 20.5" stroke="${stroke}" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      `;
+    }
+
+    function statusBar(light = false) {
+      const color = light ? "#FFFFFF" : "#121212";
+      const pillBg = light ? "rgba(255,255,255,0.9)" : "#FFFFFF";
+      return `
+        <div class="flex items-center justify-between px-5 pt-2.5 pb-1.5 text-[11px] font-semibold select-none" style="color:${color}">
+          <span>09:00</span>
+          <div class="flex items-center gap-1.5">
+            <span class="text-[10px] tracking-tight opacity-80">5G</span>
+            <span class="px-1.5 py-0.5 rounded-full text-[10px] font-bold" style="background:${pillBg};color:#121212;">98</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function bottomNav(activeTab) {
+      const tabs = [
+        {
+          id: "feed",
+          label: "Feed",
+          icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg>`,
+        },
+        {
+          id: "home",
+          label: "Home",
+          icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h5v-5.5h4V20h5V9.5"/></svg>`,
+        },
+        {
+          id: "chat",
+          label: "Chat",
+          icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 8.8 8.8 0 0 1-3.8-.9L3 21l1.9-5.5A8.5 8.5 0 1 1 21 11.5z"/><line x1="9" y1="10" x2="15" y2="10"/><line x1="9" y1="13.5" x2="13.5" y2="13.5"/></svg>`,
+        },
+        {
+          id: "community",
+          label: "Community",
+          icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3"/><path d="M6.5 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5"/><circle cx="5.5" cy="10.5" r="2"/><circle cx="18.5" cy="10.5" r="2"/></svg>`,
+        },
+        {
+          id: "you",
+          label: "You",
+          icon: smileySvg(22),
+        },
+      ];
+      return `
+        <nav class="mt-auto bg-[#FAF2E8] border-t border-[#DDD4CA] shrink-0 select-none">
+          <div class="grid grid-cols-5">
+            ${tabs
+              .map((t) => {
+                const active = t.id === activeTab;
+                return `
+                  <div class="flex flex-col items-center pt-2 pb-1.5 relative">
+                    ${active ? `<span class="absolute top-[-1px] left-2 right-2 h-[2.5px] bg-[#111111]"></span>` : ""}
+                    <span class="${active ? "text-[#111111]" : "text-[#423E3A]"}">${t.icon}</span>
+                    <span class="text-[10px] mt-1 ${active ? "font-semibold text-[#111111]" : "text-[#5A544E]"}">${t.label}</span>
+                  </div>
+                `;
+              })
+              .join("")}
+          </div>
+          <div class="flex justify-center pb-2 pt-0.5">
+            <div class="w-24 h-1 rounded-full bg-[#4A4642] opacity-75"></div>
+          </div>
+        </nav>
+      `;
+    }
+
+    function interiorArt(variant) {
+      if (variant === "paris") {
+        return `
+          <div class="relative h-32 w-full overflow-hidden" style="background: linear-gradient(135deg, #EAD8C5 0%, #D9B79C 48%, #C49371 100%);">
+            <svg viewBox="0 0 360 140" class="w-full h-full object-cover" preserveAspectRatio="xMidYMid slice">
+              <rect width="360" height="140" fill="#ECE0D1"/>
+              <rect x="26" y="14" width="74" height="92" fill="#FFFBF5" stroke="#C9B7A2" stroke-width="2"/>
+              <line x1="63" y1="14" x2="63" y2="106" stroke="#C9B7A2" stroke-width="1.5"/>
+              <line x1="26" y1="60" x2="100" y2="60" stroke="#C9B7A2" stroke-width="1.5"/>
+              <rect x="130" y="18" width="96" height="88" fill="#F8EFE4" stroke="#D5C4B2" stroke-width="1.5"/>
+              <rect x="0" y="104" width="360" height="36" fill="#C79F7D"/>
+              <rect x="138" y="72" width="128" height="38" rx="8" fill="#D57D5D"/>
+              <rect x="148" y="60" width="44" height="20" rx="5" fill="#E8B878"/>
+              <rect x="200" y="62" width="48" height="18" rx="5" fill="#F2E4D4"/>
+              <circle cx="305" cy="70" r="24" fill="#6F9A7E" opacity="0.85"/>
+              <circle cx="322" cy="56" r="18" fill="#547D63" opacity="0.85"/>
+              <rect x="298" y="90" width="20" height="22" rx="3" fill="#B86B4B"/>
+            </svg>
+            <span class="absolute top-2.5 left-2.5 px-2 py-0.5 text-[10px] font-bold tracking-wide bg-[#FEFF77] text-[#111111] border border-[#111111]">
+              91% MATCH
+            </span>
+          </div>
+        `;
+      }
+      return `
+        <div class="relative h-40 w-full overflow-hidden">
+          <svg viewBox="0 0 380 170" class="w-full h-full" preserveAspectRatio="xMidYMid slice">
+            <rect width="380" height="170" fill="#E8D2BC"/>
+            <rect x="30" y="20" width="110" height="105" fill="#FFF9F0" stroke="#CBAF94" stroke-width="2"/>
+            <rect x="165" y="24" width="185" height="98" fill="#F4E5D6"/>
+            <rect x="0" y="118" width="380" height="52" fill="#B98B68"/>
+            <rect x="175" y="84" width="150" height="42" rx="10" fill="#DE8866"/>
+            <rect x="190" y="70" width="54" height="22" rx="6" fill="#F7DEC4"/>
+            <rect x="255" y="72" width="50" height="20" rx="6" fill="#E8C678"/>
+            <circle cx="88" cy="96" r="26" fill="#739E82"/>
+            <circle cx="110" cy="82" r="20" fill="#5A8569"/>
+            <rect x="78" y="112" width="24" height="24" rx="4" fill="#A95F42"/>
+          </svg>
+          <div class="absolute inset-0" style="background: linear-gradient(to bottom, rgba(0,0,0,0.22) 0%, rgba(250,242,232,0) 45%, #FAF2E8 100%);"></div>
+        </div>
+      `;
+    }
+
+    function listRow(icon, label, right = "") {
+      return `
+        <div class="py-2.5 flex items-center justify-between text-[13px]">
+          <span class="flex items-center gap-3 font-medium"><span class="w-5 text-center">${icon}</span>${label}</span>
+          <span class="flex items-center gap-2">${right}<span class="text-lg leading-none text-[#111]">›</span></span>
+        </div>
+      `;
+    }
+
+    function blueprintHeader() {
+      return `
+        ${statusBar(false)}
+        <div class="px-4 py-2 flex items-center justify-between border-b border-[#DDD4CA]">
+          <span class="text-lg leading-none">←</span>
+          <span class="cohabs-serif text-lg font-medium">Switch room</span>
+          <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white border border-[#DDD4CA]">Olavide 12</span>
+        </div>
+      `;
+    }
+
+    function blueprintGrid(i, highlight = null) {
+      return `
+        <div class="space-y-2.5">
+          ${FLOORS.map(
+            (f) => `
+            <div>
+              <p class="text-[10px] font-semibold uppercase tracking-wider text-[#6B645D] mb-1">${f.label}</p>
+              <div class="grid grid-cols-6 gap-1.5">
+                ${f.rooms
+                  .map((n) => {
+                    const r = roomInfo(n);
+                    let cls = "bg-white border border-[#DDD4CA] text-[#3E3A36]";
+                    if (r.state === "yours") cls = "bg-[#BEE3CE] border border-[#111111]/40 font-semibold";
+                    if (r.state === "soon") cls = "bg-white border-2 border-dashed border-[#0B7D4B] text-[#0B7D4B]";
+                    if (state.watched.includes(n)) cls = "bg-[#FEFF77] border border-[#111111]";
+                    if (highlight === n) cls = "bg-[#FEFF77] border-2 border-[#111111] font-bold";
+                    return `
+                      <button ${i ? `onclick="openRoom(${n})"` : ""} class="cohabs-serif relative h-10 rounded-md text-sm ${cls} ${i ? "hover:border-[#111111]" : ""}">
+                        ${n}
+                        ${r.state === "yours" ? `<span class="cohabs-sans block text-[8px] leading-none">You</span>` : ""}
+                        ${state.watched.includes(n) && highlight !== n ? `<span class="absolute top-0.5 right-1 text-[8px]">👁</span>` : ""}
+                      </button>
+                    `;
+                  })
+                  .join("")}
+              </div>
+            </div>
+          `
+          ).join("")}
+        </div>
+      `;
+    }
+
+    function blueprintBody(i, highlight = null) {
+      return `
+        <div class="screen-scroll flex-1 px-4 pt-3 pb-4 space-y-3">
+          <p class="text-[10px] font-semibold uppercase tracking-wider text-[#6B645D]">House blueprint · Chamberí, Madrid</p>
+          <div class="flex flex-wrap items-center gap-3 text-[10px] text-[#5A544E]">
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 bg-white border border-[#DDD4CA]"></span>Occupied</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 bg-[#BEE3CE] border border-[#111]/30"></span>Your room</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 bg-white border border-dashed border-[#0B7D4B]"></span>Opening soon</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 bg-[#FEFF77] border border-[#111]"></span>Watching</span>
+          </div>
+          <p class="text-[11px] text-[#5A544E]">Tap a room to see details and join its priority queue.</p>
+          ${blueprintGrid(i, highlight)}
+        </div>
+      `;
+    }
+
+    function roomSheet(i, n) {
+      const r = roomInfo(n);
+      const watched = state.watched.includes(n);
+      let body;
+      if (r.state === "yours") {
+        body = `
+          <div class="bg-[#BEE3CE] px-3 py-2 text-[11px] font-medium">This is your current room.</div>
+          <button ${i ? `onclick="closeRoom()"` : ""} class="cohabs-pill-cta cohabs-serif w-full py-2.5 text-sm font-medium">Keep browsing</button>
+        `;
+      } else {
+        body = `
+          <div class="bg-[#FAF2E8] border border-[#E5DDD3] p-2.5 text-[11px] text-[#4A4540] leading-snug">
+            🔒 The current resident’s lease timing stays private until they formally give notice.
+          </div>
+          ${
+            watched
+              ? `<div class="bg-[#BEE3CE] px-3 py-2 text-[11px] font-medium text-[#111111]">
+                   ✓ You are <strong>#1 in the priority queue</strong> if Room #${n} opens (48h House Dibs).
+                 </div>
+                 <button ${i ? `onclick="toggleWatch(${n})"` : ""} class="cohabs-pill-secondary cohabs-serif w-full py-2.5 text-sm">Cancel priority claim</button>`
+              : `<div class="bg-[#BEE3CE] px-3 py-2 text-[11px] text-[#111111]">Get first access for 48h when this room opens.</div>
+                 <button ${i ? `onclick="toggleWatch(${n})"` : ""} class="cohabs-pill-cta cohabs-serif w-full py-2.5 text-sm font-medium">Join Priority Queue</button>`
+          }
+        `;
+      }
+      return `
+        <div class="absolute inset-0 bg-black/25 flex flex-col justify-end z-10" ${i ? `onclick="if(event.target===this) closeRoom()"` : ""}>
+          <div class="bg-white border-t border-[#DDD4CA] rounded-t-2xl px-4 pt-3 pb-4 space-y-2.5">
+            <div class="w-9 h-1 rounded-full bg-[#DDD4CA] mx-auto mb-1"></div>
+            <div class="flex items-center justify-between">
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wide bg-[#D9DFE8] text-[#111111]">
+                ${r.state === "yours" ? "Your room" : r.state === "soon" ? "Opening soon" : "Priority watch"}
+              </span>
+              <button ${i ? `onclick="closeRoom()"` : ""} class="text-xl leading-none text-[#4A4540]">×</button>
+            </div>
+            <h2 class="cohabs-serif text-2xl leading-tight">Room #${n}</h2>
+            <p class="text-xs text-[#4A4540]">€${r.rent.toLocaleString("en-GB")} / month · ${r.surface} m² · ${r.bath} · ${r.floorLabel}</p>
+            ${body}
+          </div>
+          ${bottomNav("home")}
+        </div>
+      `;
+    }
+
+    function renderScreen(stepIndex, interactive = true) {
+      const i = interactive;
+      const key = STEPS[stepIndex].screen;
+
+      if (key === "landing") {
+        return `
+          <div class="relative flex-1 flex flex-col min-h-0">
+            <div class="absolute top-8 inset-x-0 z-10 flex justify-center pointer-events-none">
+              <div class="flex items-center gap-1 shadow-sm">
+                <span class="w-9 h-9 rounded-l-2xl bg-white flex items-center justify-center text-sm">✨</span>
+                <span class="h-9 px-4 rounded-r-full bg-white flex items-center text-xs">Ask Alfred</span>
+              </div>
+            </div>
+            <div class="screen-scroll flex-1" id="landing-scroll">
+              <div class="relative">
+                ${interiorArt("madrid")}
+                <div class="absolute top-0 inset-x-0">${statusBar(true)}</div>
+              </div>
+              <div class="px-4 pb-4 space-y-3">
+                <div>
+                  <p class="text-xs">Welcome to</p>
+                  <h2 class="cohabs-serif text-[30px] leading-tight">Olavide 12</h2>
+                </div>
+                <div class="flex items-center justify-between text-sm font-medium">
+                  <span>37 members</span><span class="text-lg leading-none">›</span>
+                </div>
+                <div class="flex gap-3 overflow-hidden">
+                  ${[1, 2, 3, 4, 5].map(() => `<span class="shrink-0">${smileySvg(52)}</span>`).join("")}
+                </div>
+                <div class="grid grid-cols-2 border-t border-b border-[#DDD4CA] divide-x divide-[#DDD4CA] py-3 text-center">
+                  <div><p class="text-[11px]">Rooms</p><p class="cohabs-serif text-4xl mt-1">37</p></div>
+                  <div><p class="text-[11px]">Floors</p><p class="cohabs-serif text-4xl mt-1">6</p></div>
+                </div>
+                <div>
+                  <p class="text-sm font-medium mb-2">Top house interests</p>
+                  <div class="flex flex-wrap gap-1.5">
+                    <span class="cohabs-pill-secondary cohabs-serif px-3 py-1 text-xs">Travel ✈️</span>
+                    <span class="cohabs-pill-secondary cohabs-serif px-3 py-1 text-xs">Food 🍽️</span>
+                    <span class="cohabs-pill-secondary cohabs-serif px-3 py-1 text-xs">Cooking 🍳</span>
+                  </div>
+                </div>
+                <div class="border-t border-[#DDD4CA] pt-1">
+                  ${listRow("📍", "Discover the neighbourhood")}
+                  ${listRow("➕", "Emergency and key contacts")}
+                </div>
+                <div class="border-t border-[#DDD4CA] pt-2 space-y-2">
+                  <div class="flex items-center justify-between text-sm font-medium"><span>Tickets</span><span class="text-lg leading-none">›</span></div>
+                  <div class="bg-white w-[62%] p-3 space-y-2">
+                    <p class="text-[10px] font-bold text-[#6B645D]">#24811</p>
+                    <p class="cohabs-serif text-base leading-snug">Kitchen extractor fan is noisy</p>
+                    <div class="flex items-center justify-between text-[10px]">
+                      <span class="px-2 py-0.5 rounded-full font-bold bg-[#D9DFE8]">IN PROGRESS</span><span>6 Dec</span>
+                    </div>
+                    <div class="cohabs-ticket-dotted pt-2 flex items-center gap-2">
+                      ${smileySvg(20)}
+                      <span class="text-[10px] leading-tight">Handled by<br /><span class="cohabs-serif text-xs">Cohabs team</span></span>
+                    </div>
+                  </div>
+                </div>
+                <div class="border-t border-[#DDD4CA] pt-1">
+                  ${listRow("🗑️", "Trash schedule")}
+                  ${listRow("📖", "House rules")}
+                  ${listRow("🪪", "Community guidelines")}
+                  ${listRow("🧴", "House services")}
+                </div>
+                <div class="border-t border-[#DDD4CA] pt-4 space-y-2">
+                  <button ${i ? `onclick="goToStep(1)"` : ""} class="cohabs-pill-cta cohabs-serif w-full py-3 text-base font-medium flex items-center justify-center gap-2">
+                    <span class="cohabs-sans text-sm">⇄</span> Switch room
+                  </button>
+                  <p class="text-center text-[11px] text-[#6B645D]">See every room in Olavide 12 and join a priority queue</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          ${bottomNav("home")}
+        `;
+      }
+
+      if (key === "blueprint") {
+        return `
+          ${blueprintHeader()}
+          ${blueprintBody(i)}
+          ${bottomNav("home")}
+        `;
+      }
+
+      if (key === "popup") {
+        const n = state.popupRoom;
+        return `
+          ${blueprintHeader()}
+          ${blueprintBody(i, n)}
+          ${roomSheet(i, n)}
+        `;
+      }
+
+      if (key === "notice") {
+        return `
+          ${statusBar(false)}
+          <div class="px-4 py-2 flex items-center justify-between border-b border-[#DDD4CA]">
+            <span class="text-lg leading-none">←</span>
+            <span class="text-xs font-semibold">My stay · Give notice</span>
+            <span class="w-4"></span>
+          </div>
+          <div class="screen-scroll flex-1 px-4 pt-3 pb-4 space-y-3">
+            <div>
+              <p class="text-[10px] font-semibold uppercase tracking-wider text-[#6B645D]">Your next chapter</p>
+              <h2 class="cohabs-serif text-[23px] leading-tight mt-0.5">A move can still feel like home.</h2>
+            </div>
+
+            <div class="bg-white border border-[#DDD4CA] p-3 text-[11px] space-y-1">
+              <div class="flex justify-between">
+                <span class="text-[#6B645D]">Leaving</span>
+                <span class="font-medium">Olavide 12 #35 · 10 Jan 2027</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-[#6B645D]">Relocating to</span>
+                <span class="font-medium">Paris · Near Station F</span>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-0.5">
+              <h3 class="text-xs font-semibold">Matched Cohabs homes in Paris</h3>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#BEE3CE]">3 MATCHES</span>
+            </div>
+
+            <div class="bg-white border border-[#DDD4CA] overflow-hidden">
+              ${interiorArt("paris")}
+              <div class="p-3.5 space-y-2.5">
+                <div>
+                  <h4 class="cohabs-serif text-xl leading-tight">Saint Maur 55 · Room #8</h4>
+                  <p class="text-[11px] text-[#5A544E] mt-0.5">11th, Paris · €930 / mo · 9 m² · Private shower</p>
+                  <p class="text-[11px] font-medium text-[#0B7D4B] mt-1">Available 9 Jan 2027 · Fits your move-out date</p>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  <span class="cohabs-pill-secondary cohabs-serif px-2.5 py-0.5 text-[11px]">Calm vibe</span>
+                  <span class="cohabs-pill-secondary cohabs-serif px-2.5 py-0.5 text-[11px]">14 min to Station F</span>
+                  <span class="cohabs-pill-secondary cohabs-serif px-2.5 py-0.5 text-[11px]">Within budget</span>
+                </div>
+                <button ${i ? `onclick="goToStep(4)"` : ""} class="cohabs-pill-cta cohabs-serif w-full py-2.5 text-sm font-medium">
+                  1-Click Express Transfer
+                </button>
+              </div>
+            </div>
+          </div>
+          ${bottomNav("you")}
+        `;
+      }
+
+      if (key === "transfer") {
+        return `
+          ${statusBar(false)}
+          <div class="px-4 py-2 flex items-center justify-between border-b border-[#DDD4CA]">
+            <span class="text-lg leading-none">←</span>
+            <span class="text-xs font-semibold">My stay</span>
+            <span class="w-4"></span>
+          </div>
+          <div class="screen-scroll flex-1 px-4 pt-3 pb-4 space-y-3.5">
+            <div class="space-y-1">
+              <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#BEE3CE]">
+                TRANSFER CONFIRMED
+              </span>
+              <h2 class="cohabs-serif text-[25px] leading-tight">Your new lease is signed.</h2>
+              <p class="text-xs text-[#5A544E]">You’re staying with Cohabs — zero paperwork friction.</p>
+            </div>
+
+            <!-- Cohabs Perforated Ticket Card -->
+            <div class="bg-white border border-[#DDD4CA] p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-mono text-[#6B645D]">#TRF-2027-08</span>
+                <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-[#BEE3CE]">RETAINED MEMBER</span>
+              </div>
+              <div>
+                <h3 class="cohabs-serif text-xl leading-tight">Saint Maur 55 · Room #8</h3>
+                <p class="text-[11px] text-[#5A544E] mt-0.5">11th, Paris · €930 / month · Private shower</p>
+              </div>
+              <div class="grid grid-cols-2 gap-2 pt-1 text-[11px]">
+                <div>
+                  <span class="text-[#6B645D] block text-[10px]">Move-in</span>
+                  <strong>10 Jan 2027</strong>
+                </div>
+                <div>
+                  <span class="text-[#6B645D] block text-[10px]">Deposit</span>
+                  <strong>Carried over</strong>
+                </div>
+              </div>
+              <div class="cohabs-ticket-dotted pt-2.5 flex items-center gap-2">
+                ${smileySvg(22)}
+                <span class="text-[11px] text-[#4A4540]">Previous room · Olavide 12 #35 open for 48h House Dibs</span>
+              </div>
+            </div>
+
+            <!-- Native Cohabs Menu List Rows -->
+            <div class="divide-y divide-[#DDD4CA] border-t border-b border-[#DDD4CA]">
+              <div class="py-3 flex items-center justify-between text-xs">
+                <span class="font-medium">🔑 Signed upcoming lease</span>
+                <span class="text-[#6B645D]">›</span>
+              </div>
+              <div class="py-3 flex items-center justify-between text-xs">
+                <span class="font-medium">⏳ Transfer eligibility</span>
+                <div class="flex items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-[#D9DFE8]">6-MO COOLDOWN</span>
+                  <span class="text-[#6B645D]">›</span>
+                </div>
+              </div>
+              <div class="py-3 flex items-center justify-between text-xs">
+                <span class="font-medium">💳 Deposit &amp; payments</span>
+                <div class="flex items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-full text-[9px] font-bold bg-[#BEE3CE]">CARRIED OVER</span>
+                  <span class="text-[#6B645D]">›</span>
+                </div>
+              </div>
+              <div class="py-3 flex items-center justify-between text-xs">
+                <span class="font-medium">🏠 Meet Saint Maur 55 housemates</span>
+                <span class="text-[#6B645D]">›</span>
+              </div>
+            </div>
+          </div>
+          ${bottomNav("you")}
+        `;
+      }
+
+      if (key === "dibs") {
+        const swapped = state.chiaraSwapped;
+        return `
+          ${statusBar(false)}
+          <!-- Ask Alfred Top Header -->
+          <div class="px-4 py-2 flex items-center gap-2">
+            <div class="w-9 h-9 rounded-full bg-white border border-[#EDE6DC] flex items-center justify-center shrink-0 text-sm">✨</div>
+            <div class="flex-1 bg-white rounded-full px-3.5 py-2 text-xs text-[#2B2825] border border-[#EDE6DC] truncate">
+              <strong class="font-semibold">Ask Alfred</strong> about House Dibs
+            </div>
+            <div class="relative p-1.5">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111111" stroke-width="1.8"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              <span class="absolute top-1 right-1 w-2.5 h-2.5 rounded-full bg-[#E85A34] border-2 border-[#FAF2E8]"></span>
+            </div>
+          </div>
+
+          <div class="screen-scroll flex-1 px-4 pt-2 pb-4 space-y-3">
+            <h2 class="text-sm font-semibold">House Dibs · Priority Access</h2>
+
+            <div class="bg-[#BEE3CE] p-4 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] font-bold uppercase tracking-wider">Housemates first</span>
+                <span class="px-2 py-0.5 text-[10px] font-bold bg-[#FEFF77] border border-[#111111]">47h 52m LEFT</span>
+              </div>
+              <h3 class="cohabs-serif text-[22px] leading-snug">
+                Room #35 in Olavide 12 is now open to you.
+              </h3>
+              <p class="text-xs text-[#222]">You were #1 on the Priority Queue.</p>
+            </div>
+
+            <div class="bg-white border border-[#DDD4CA] p-4 space-y-3">
+              <div class="grid grid-cols-2 divide-x divide-[#DDD4CA]">
+                <div class="pr-3">
+                  <p class="text-[10px] text-[#6B645D]">Monthly rent</p>
+                  <p class="cohabs-serif text-2xl mt-0.5">€1,300</p>
+                </div>
+                <div class="pl-3">
+                  <p class="text-[10px] text-[#6B645D]">Move-in date</p>
+                  <p class="cohabs-serif text-2xl mt-0.5">10 Jan</p>
+                </div>
+              </div>
+              <ul class="text-[11px] text-[#3E3A36] space-y-1">
+                <li>• 10 m² · Floor 5 · Private bathroom</li>
+                <li>• Deposit carries over automatically (€0 extra admin)</li>
+                <li>• Your Room #18 opens to housemates next</li>
+              </ul>
+              <div class="cohabs-ticket-dotted pt-2.5 flex items-center gap-2 text-[11px] text-[#0B7D4B] font-medium">
+                <span>✓</span>
+                <span>Eligible for instant transfer · No review needed</span>
+              </div>
+            </div>
+
+            ${
+              swapped
+                ? `
+              <div class="bg-[#FEFF77] border border-[#111111] p-3 text-xs space-y-1">
+                <p class="font-bold">Swap confirmed for 10 Jan 2027!</p>
+                <p>Room #18 has automatically entered House Dibs. 6-Month Cooldown is now active.</p>
+              </div>
+            `
+                : `
+              <button ${i ? `onclick="confirmChiaraSwap()"` : ""} class="cohabs-pill-cta cohabs-serif w-full py-2.5 text-sm font-medium">
+                Confirm room swap
+              </button>
+              <p class="text-center text-[11px] text-[#6B645D]">Decline &amp; keep Room #18</p>
+            `
+            }
+          </div>
+          ${bottomNav("feed")}
+        `;
+      }
+
+      const signed = state.emmaSigned;
+      return `
+        <div class="relative">
+          ${interiorArt("madrid")}
+          <div class="absolute top-0 inset-x-0">${statusBar(true)}</div>
+          <div class="absolute top-9 left-4 w-7 h-7 rounded-full bg-white/85 flex items-center justify-center text-sm font-bold">←</div>
+          <span class="absolute bottom-2 left-4 px-2.5 py-0.5 text-[10px] font-bold tracking-wide bg-[#FEFF77] text-[#111111] border border-[#111111]">
+            NEWLY FREED · NEW MATCH FOR YOU
+          </span>
+        </div>
+
+        <div class="screen-scroll flex-1 px-4 pt-2 pb-4 space-y-3">
+          <div>
+            <p class="text-[11px] text-[#5A544E]">Chamberí, Madrid · Move-in 10 Jan 2027</p>
+            <h2 class="cohabs-serif text-[26px] leading-tight">Olavide 12 · Room #18</h2>
+            <p class="text-xs text-[#4A4540] mt-0.5">€880 / mo + €120 charges · 19 m² · Shared bath</p>
+          </div>
+
+          <!-- 2-Column Cohabs KPI Strip -->
+          <div class="grid grid-cols-2 border-t border-b border-[#DDD4CA] divide-x divide-[#DDD4CA] py-2.5 text-center">
+            <div>
+              <p class="text-[11px] text-[#5A544E]">Match score</p>
+              <p class="cohabs-serif text-3xl mt-0.5">88%</p>
+            </div>
+            <div>
+              <p class="text-[11px] text-[#5A544E]">Housemates</p>
+              <p class="cohabs-serif text-3xl mt-0.5">37</p>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <h3 class="text-xs font-semibold">Why this home fits you</h3>
+            <div class="flex flex-wrap gap-1.5">
+              <span class="cohabs-pill-secondary cohabs-serif px-3 py-1 text-xs">Within budget</span>
+              <span class="cohabs-pill-secondary cohabs-serif px-3 py-1 text-xs">Lively vibe</span>
+              <span class="cohabs-pill-secondary cohabs-serif px-3 py-1 text-xs">Travel &amp; Cooking</span>
+            </div>
+            <p class="text-[11px] text-[#5A544E] leading-snug">
+              Freed by an internal housemate swap. Deposit €1,760 · Simulated check code verified.
+            </p>
+          </div>
+
+          ${
+            signed
+              ? `
+            <div class="bg-[#BEE3CE] border border-[#111111]/20 p-3 text-xs space-y-1">
+              <p class="cohabs-serif text-base font-bold">Your lease is signed.</p>
+              <p>Welcome to Olavide 12, Room #18! Competing offers have been closed atomically.</p>
+            </div>
+          `
+              : `
+            <button ${i ? `onclick="signEmmaLease()"` : ""} class="cohabs-pill-cta cohabs-serif w-full py-2.5 text-sm font-medium">
+              Apply &amp; Sign
+            </button>
+          `
+          }
+        </div>
+        ${bottomNav("community")}
+      `;
+    }
+
+    function render() {
+      const stepList = document.getElementById("step-list");
+      stepList.innerHTML = STEPS.map((s) => {
+        const active = s.id === state.step;
+        return `
+          <button onclick="goToStep(${s.id})" class="w-full text-left p-3 rounded-lg border transition ${
+            active
+              ? "border-[var(--primary)] bg-[var(--background)]"
+              : "border-[var(--border)] hover:bg-[var(--background)]/60"
+          }">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold">${s.title}</span>
+              <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]">${s.persona}</span>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)] mt-1 leading-snug">${s.desc}</p>
+          </button>
+        `;
+      }).join("");
+
+      document.getElementById("interactive-phone").innerHTML = renderScreen(state.step, true);
+      const current = STEPS[state.step];
+      document.getElementById("phone-caption").textContent =
+        `${current.persona} (${current.role}) — ${current.desc}`;
+
+      if (state.mode === "grid") {
+        document.getElementById("view-interactive").classList.add("hidden");
+        document.getElementById("view-grid").classList.remove("hidden");
+        document.getElementById("grid-container").innerHTML = STEPS.map(
+          (s) => `
+          <div class="flex flex-col items-center gap-2">
+            <div onclick="openFromGrid(${s.id})" class="mini-phone cohabs-screen cursor-pointer hover:scale-[1.01] transition">
+              ${renderScreen(s.id, false)}
+            </div>
+            <div class="text-center max-w-[300px]">
+              <p class="text-xs font-semibold">${s.title}</p>
+              <p class="text-[11px] text-[var(--muted-foreground)]">${s.persona} · ${s.role}</p>
+            </div>
+          </div>
+        `
+        ).join("");
+      } else {
+        document.getElementById("view-interactive").classList.remove("hidden");
+        document.getElementById("view-grid").classList.add("hidden");
+      }
+    }
+
+    window.goToStep = (idx) => {
+      state.step = idx;
+      render();
+    };
+    window.openFromGrid = (idx) => {
+      state.step = idx;
+      setMode("interactive");
+    };
+    window.openRoom = (n) => {
+      state.popupRoom = n;
+      state.step = 2;
+      render();
+    };
+    window.closeRoom = () => {
+      state.step = 1;
+      render();
+    };
+    window.toggleWatch = (n) => {
+      state.watched = state.watched.includes(n)
+        ? state.watched.filter((x) => x !== n)
+        : [...state.watched, n];
+      render();
+    };
+    window.confirmChiaraSwap = () => {
+      state.chiaraSwapped = true;
+      render();
+    };
+    window.signEmmaLease = () => {
+      state.emmaSigned = true;
+      render();
+    };
+
+    function setMode(mode) {
+      state.mode = mode;
+      const btnInt = document.getElementById("btn-mode-interactive");
+      const btnGrid = document.getElementById("btn-mode-grid");
+      if (mode === "interactive") {
+        btnInt.className = "px-3.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] transition";
+        btnGrid.className = "px-3.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-90 transition";
+      } else {
+        btnGrid.className = "px-3.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--primary)] text-[var(--primary-foreground)] transition";
+        btnInt.className = "px-3.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:opacity-90 transition";
+      }
+      render();
+    }
+
+    document.getElementById("btn-mode-interactive").addEventListener("click", () => setMode("interactive"));
+    document.getElementById("btn-mode-grid").addEventListener("click", () => setMode("grid"));
+    document.getElementById("btn-reset").addEventListener("click", () => {
+      state.step = 0;
+      state.watched = [];
+      state.popupRoom = 35;
+      state.chiaraSwapped = false;
+      state.emmaSigned = false;
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
