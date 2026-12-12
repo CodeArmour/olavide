@@ -158,7 +158,7 @@ Tests:
 
 ## Master Checklist
 
-- [~] Task 0 — Contract and design alignment
+- [x] Task 0 — Contract and design alignment
 - [ ] Task 1 — Runnable foundation and verified MySQL connection
 - [ ] Task 2 — Idempotent demo reset and hero personas
 - [ ] Task 3 — Portal-native shell and persona switching
@@ -207,6 +207,8 @@ Tests:
 2. Confirm the colors, typography, table count, personas, and demo path.
 3. Review the pull-request template and branch/PR matrix.
 4. Reply APPROVED TASK 0.
+
+Approved by the user in chat on 2026-12-12 and recorded on pull request #1.
 
 **Gate:** Do not scaffold the application before approval.
 
