@@ -5,7 +5,8 @@ import { prisma } from "./prisma";
 const WINDOW_DAYS = 90;
 export const MOCK_DATA_AS_OF = new Date("2026-12-11T00:00:00.000Z");
 
-export type VacancyStage = "house_dibs" | "live_market" | "attributed" | "empty_now" | "expiring";
+export type VacancyStage =
+  "house_dibs" | "live_market" | "attributed" | "empty_now" | "expiring";
 
 export type VacancyFilters = {
   cityId?: string;
@@ -21,11 +22,15 @@ export type OpsOverview = {
   pendingHumanReviews: number;
   estimatedMonthlyVacancySaved: number;
   averageHistoricalTurnaroundDays: number;
-  activeCascadesByStage: Record<"house_dibs" | "live_market" | "attributed", number>;
+  activeCascadesByStage: Record<
+    "house_dibs" | "live_market" | "attributed",
+    number
+  >;
 };
 
 export type OpsRoomRow = {
   roomId: string;
+  cascadeId?: string | null;
   roomNumber: number | null;
   floor: number | null;
   category: string | null;
@@ -50,6 +55,7 @@ type CountRow = { count: bigint | number };
 
 type RawRoomRow = {
   roomId: string;
+  cascadeId: string | null;
   roomNumber: number | null;
   floor: number | null;
   category: string | null;
@@ -73,7 +79,9 @@ function countValue(value: bigint | number) {
 
 function dateValue(value: Date | string | null) {
   if (!value) return null;
-  return value instanceof Date ? value.toISOString().slice(0, 10) : String(value).slice(0, 10);
+  return value instanceof Date
+    ? value.toISOString().slice(0, 10)
+    : String(value).slice(0, 10);
 }
 
 function addDays(date: Date, days: number) {
@@ -85,12 +93,25 @@ function addDays(date: Date, days: number) {
 function daysUntil(value: Date | string | null, asOf: Date) {
   if (!value) return null;
   const target = value instanceof Date ? value : new Date(value);
-  return Math.max(0, Math.ceil((target.getTime() - asOf.getTime()) / 86_400_000));
+  return Math.max(
+    0,
+    Math.ceil((target.getTime() - asOf.getTime()) / 86_400_000),
+  );
 }
 
-export async function queryOpsOverview(client: QueryClient = prisma, asOf = MOCK_DATA_AS_OF): Promise<OpsOverview> {
+export async function queryOpsOverview(
+  client: QueryClient = prisma,
+  asOf = MOCK_DATA_AS_OF,
+): Promise<OpsOverview> {
   const windowEnd = addDays(asOf, WINDOW_DAYS);
-  const [emptyRows, expiringRows, reviewRows, savedRows, turnaroundRows, cascadeRows] = await Promise.all([
+  const [
+    emptyRows,
+    expiringRows,
+    reviewRows,
+    savedRows,
+    turnaroundRows,
+    cascadeRows,
+  ] = await Promise.all([
     client.$queryRaw<CountRow[]>(Prisma.sql`
       SELECT COUNT(*) AS count
       FROM rooms r
@@ -133,7 +154,9 @@ export async function queryOpsOverview(client: QueryClient = prisma, asOf = MOCK
         WHERE previousMoveout IS NOT NULL AND moveInDate > previousMoveout
       ) gaps
     `),
-    client.$queryRaw<Array<{ stage: string; count: bigint | number }>>(Prisma.sql`
+    client.$queryRaw<
+      Array<{ stage: string; count: bigint | number }>
+    >(Prisma.sql`
       SELECT stage, COUNT(*) AS count
       FROM room_cascades
       WHERE stage COLLATE utf8mb4_0900_ai_ci IN ('house_dibs', 'live_market', 'attributed')
@@ -141,10 +164,15 @@ export async function queryOpsOverview(client: QueryClient = prisma, asOf = MOCK
     `),
   ]);
 
-  const activeCascadesByStage = { house_dibs: 0, live_market: 0, attributed: 0 };
+  const activeCascadesByStage = {
+    house_dibs: 0,
+    live_market: 0,
+    attributed: 0,
+  };
   for (const row of cascadeRows) {
     if (row.stage in activeCascadesByStage) {
-      activeCascadesByStage[row.stage as keyof typeof activeCascadesByStage] = countValue(row.count);
+      activeCascadesByStage[row.stage as keyof typeof activeCascadesByStage] =
+        countValue(row.count);
     }
   }
 
@@ -154,7 +182,9 @@ export async function queryOpsOverview(client: QueryClient = prisma, asOf = MOCK
     expiringWithin90WithoutReplacement: countValue(expiringRows[0]?.count ?? 0),
     pendingHumanReviews: countValue(reviewRows[0]?.count ?? 0),
     estimatedMonthlyVacancySaved: Number(savedRows[0]?.saved ?? 0),
-    averageHistoricalTurnaroundDays: Number(Number(turnaroundRows[0]?.averageDays ?? 0).toFixed(1)),
+    averageHistoricalTurnaroundDays: Number(
+      Number(turnaroundRows[0]?.averageDays ?? 0).toFixed(1),
+    ),
     activeCascadesByStage,
   };
 }
@@ -175,7 +205,8 @@ export async function queryOpsRooms(
   ];
 
   if (filters.cityId) conditions.push(Prisma.sql`h.cityId = ${filters.cityId}`);
-  if (filters.houseId) conditions.push(Prisma.sql`r.houseId = ${filters.houseId}`);
+  if (filters.houseId)
+    conditions.push(Prisma.sql`r.houseId = ${filters.houseId}`);
 
   if (filters.search?.trim()) {
     const rawSearch = filters.search.trim();
@@ -194,7 +225,9 @@ export async function queryOpsRooms(
     case "house_dibs":
     case "live_market":
     case "attributed":
-      conditions.push(Prisma.sql`rc.stage COLLATE utf8mb4_0900_ai_ci = ${filters.stage}`);
+      conditions.push(
+        Prisma.sql`rc.stage COLLATE utf8mb4_0900_ai_ci = ${filters.stage}`,
+      );
       break;
     case "empty_now":
       conditions.push(Prisma.sql`l.id IS NULL`);
@@ -209,6 +242,7 @@ export async function queryOpsRooms(
   const rows = await client.$queryRaw<RawRoomRow[]>(Prisma.sql`
     SELECT
       r.id AS roomId,
+      rc.id AS cascadeId,
       r.number AS roomNumber,
       r.floor,
       r.category,
@@ -252,6 +286,7 @@ export async function queryOpsRooms(
     const availability = row.availabilityDate ?? row.activeLeaseEnd;
     return {
       roomId: row.roomId,
+      cascadeId: row.cascadeId,
       roomNumber: row.roomNumber,
       floor: row.floor,
       category: row.category,

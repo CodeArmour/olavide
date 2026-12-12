@@ -7,6 +7,7 @@ import { scoreRoom } from "./matchmaker";
 import { geocodeWorkplace } from "./geocode";
 import { CITY_HUBS, HOUSE_COORDINATES } from "./house-coordinates";
 import type { RetentionMatch } from "./notices";
+import { promoteExpiredCascades } from "./cascade";
 export const newcomerSchema = z
   .object({
     memberId: z.string().min(1).max(16).optional(),
@@ -65,6 +66,9 @@ export async function getNewcomerPool(
   memberId: string,
   client: Prisma.TransactionClient = prisma,
 ) {
+  // Promotion scores pools inside its own room-locked transaction. Only the
+  // public read sweeps expiry, avoiding recursive transactions and self-locks.
+  if (client === prisma) await promoteExpiredCascades();
   const member = await client.member.findUnique({ where: { id: memberId } });
   if (!member)
     throw new NewcomerError(
@@ -151,6 +155,14 @@ export async function getNewcomerPool(
     workplace,
   };
   const horizon = Date.parse(moveinDate) + 90 * 86400000;
+  const proposals = await client.roomProposal.findMany({
+    where: {
+      memberId,
+      applicationId: application.id,
+      status: { in: ["proposed", "viewed", "accepted"] },
+    },
+    orderBy: [{ isNewPush: "desc" }, { createdAt: "desc" }],
+  });
   const matches: RetentionMatch[] = rooms
     .flatMap((room) => {
       const house = houses.find((h) => h.id === room.houseId)!;
@@ -160,6 +172,7 @@ export async function getNewcomerPool(
       )
         return [];
       const cascade = cascades.find((c) => c.roomId === room.id);
+      const proposal = proposals.find((p) => p.roomId === room.id);
       if (cascade && cascade.stage !== "live_market") return [];
       const available = cascade?.availableFrom ?? room.availabilityDate;
       const occupied = leases.some(
@@ -192,6 +205,11 @@ export async function getNewcomerPool(
           rent,
           currency: city.currency ?? "EUR",
           availableFrom,
+          applicationId: application.id,
+          proposalId: proposal?.id,
+          proposalStatus: proposal?.status,
+          isNewPush: proposal?.isNewPush ?? false,
+          cascadeId: cascade?.id ?? null,
           ...scoreRoom(candidate, {
             rent,
             availableFrom,
@@ -293,6 +311,18 @@ export async function saveNewcomerProfile(raw: NewcomerInput) {
       const existing = await tx.applicantPreference.findFirst({
         where: { memberId: member.id },
       });
+      // Editing a supplied application creates a recoverable demo application.
+      // Keep pending push identities attached to the applicant's current pool.
+      if (existing && existing.applicationId !== application.id)
+        await tx.roomProposal.updateMany({
+          where: {
+            memberId: member.id,
+            applicationId: existing.applicationId,
+            source: "dynamic_push",
+            status: { in: ["proposed", "viewed"] },
+          },
+          data: { applicationId: application.id },
+        });
       const prefs = {
         memberId: member.id,
         applicationId: application.id,
@@ -325,7 +355,29 @@ export async function saveNewcomerProfile(raw: NewcomerInput) {
       const pref = await tx.applicantPreference.findFirstOrThrow({
         where: { memberId },
       });
-      for (const match of pool.matches)
+      for (const match of pool.matches) {
+        const pushed = await tx.roomProposal.findFirst({
+          where: {
+            memberId,
+            applicationId: pref.applicationId,
+            roomId: match.roomId,
+            source: "dynamic_push",
+            status: { in: ["proposed", "viewed"] },
+          },
+        });
+        const scoring = {
+          matchScore: match.totalScore,
+          scoreBreakdown: { ...match.breakdown, snapshot: match },
+          distanceKm: match.distanceKm,
+          aiReason: match.aiReason,
+        };
+        if (pushed) {
+          await tx.roomProposal.update({
+            where: { id: pushed.id },
+            data: scoring,
+          });
+          continue;
+        }
         await tx.roomProposal.create({
           data: {
             id: shortId("offer"),
@@ -333,14 +385,12 @@ export async function saveNewcomerProfile(raw: NewcomerInput) {
             roomId: match.roomId,
             applicationId: pref.applicationId,
             source: "newcomer_form",
-            matchScore: match.totalScore,
-            scoreBreakdown: { ...match.breakdown, snapshot: match },
-            distanceKm: match.distanceKm,
-            aiReason: match.aiReason,
+            ...scoring,
             status: "proposed",
           },
         });
-      return { ...pool, geocode: workplace };
+      }
+      return { ...(await getNewcomerPool(memberId, tx)), geocode: workplace };
     },
     {
       timeout: 15000,

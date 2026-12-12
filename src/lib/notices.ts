@@ -27,6 +27,11 @@ export type RetentionMatch = ReturnType<typeof scoreRoom> & {
   rent: number;
   currency: string;
   availableFrom: string;
+  proposalId?: string;
+  applicationId?: string;
+  proposalStatus?: string;
+  cascadeId?: string | null;
+  isNewPush?: boolean;
 };
 type Tx = Prisma.TransactionClient;
 
