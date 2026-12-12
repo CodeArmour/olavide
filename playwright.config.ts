@@ -17,6 +17,7 @@ export default defineConfig({
     "responsive.spec.ts",
     "accessibility.spec.ts",
     "overview-access.spec.ts",
+    "transfer-review-access.spec.ts",
   ],
   workers: 1,
   fullyParallel: false,
