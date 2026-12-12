@@ -330,4 +330,87 @@ button.blueprint-room:hover, button.blueprint-room:focus-visible { border-color:
 .market-toolbar label { display: grid; gap: 8px; min-width: 180px; }
 .market-toolbar select { min-height: 44px; border: 1px solid var(--portal-black); padding: 8px 12px; background: var(--portal-white); }
 .market-fast-forward { margin-top: 12px; max-width: 240px; white-space: normal; }
+.room-sign-action {
+  margin: 0 16px 16px;
+}
+.signing-dialog {
+  width: min(540px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  padding: 22px;
+  border: 1px solid var(--portal-black);
+  background: var(--portal-white);
+  color: var(--portal-black);
+}
+.signing-dialog::backdrop {
+  background: rgb(0 0 0 / 48%);
+}
+.signing-dialog h2 {
+  font: 700 22px/1.2 var(--font-mono);
+}
+.signing-dialog form,
+.signing-dialog fieldset {
+  display: grid;
+  gap: 18px;
+}
+.signing-dialog fieldset {
+  padding: 16px 0;
+  border: 0;
+  min-width: 0;
+}
+.signing-dialog legend {
+  padding: 16px 0 0;
+  font: 600 14px var(--font-mono);
+}
+.signing-dialog label {
+  display: grid;
+  gap: 8px;
+  font-size: 13px;
+}
+.signing-dialog input:not([type="checkbox"]),
+.signing-dialog select {
+  min-width: 0;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px;
+  border: 1px solid var(--portal-black);
+  background: var(--portal-white);
+  color: var(--portal-black);
+}
+.signing-dialog .signing-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  line-height: 1.5;
+}
+.signing-check input {
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+}
+.signing-dialog p {
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.signing-dialog footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.signing-summary {
+  margin: 0;
+}
+.signing-summary div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--portal-border);
+}
+.signing-summary dd {
+  margin: 0;
+  font-family: var(--font-mono);
+}
 @media (max-width: 767px) { .notification-inbox { position: fixed; top: 68px; right: 16px; } .market-toolbar > * { width: 100%; } }

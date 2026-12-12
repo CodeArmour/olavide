@@ -95,6 +95,11 @@ export async function getNewcomerPool(
       "Save your preferences to start a room pool.",
     );
   const cityId = preference.cityId;
+  const signedLease = await client.lease.findFirst({
+    where: { memberId, status: "signed" },
+    orderBy: { signatureDate: "desc" },
+    select: { roomId: true, startDate: true },
+  });
   const city = await client.city.findUniqueOrThrow({ where: { id: cityId } });
   const houses = await client.house.findMany({ where: { cityId } }),
     houseIds = houses.map((h) => h.id);
@@ -203,6 +208,17 @@ export async function getNewcomerPool(
           cityId,
           number: room.number,
           rent,
+          monthlyCharges: Number(house.monthlyCharges ?? 0),
+          deposit: Number(room.deposit ?? 0),
+          moveinDate: new Date(
+            Math.max(
+              Date.parse(availableFrom),
+              Date.parse(moveinDate),
+              new Date().setUTCHours(0, 0, 0, 0),
+            ),
+          )
+            .toISOString()
+            .slice(0, 10),
           currency: city.currency ?? "EUR",
           availableFrom,
           applicationId: application.id,
@@ -226,7 +242,8 @@ export async function getNewcomerPool(
     );
   return {
     memberId,
-    matches,
+    matches: signedLease ? [] : matches,
+    signedLease,
     geocode: workplace ? { source: "saved_estimate" } : null,
     profile: {
       memberId,
