@@ -1,5 +1,11 @@
 # Task 09 manual review
 
+Parent browser checks passed: Ops fast-forward of Room 18, Emma's notification and newly-freed pool badge, persistent mark-read state, Madrid market filtering, and 390px layout (scroll width equals viewport width). Preference regeneration was separately corrected and verified by two regression tests; full suite now has 62 passing tests.
+
+![Desktop market](screenshots/task-09/desktop.png)
+![Mobile market and inbox](screenshots/task-09/mobile.png)
+![Pushed room pool](screenshots/task-09/pool.png)
+
 Branch: `codex/task-09-live-market-push`  
 Base: `dae9892b4d18d159190cb4a48a1272929077ee36`
 
