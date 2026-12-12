@@ -14,11 +14,16 @@ export function ReviewDecisionDialog({
   onComplete: () => Promise<void>;
 }>) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
   const [notes, setNotes] = useState(""),
     [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   useEffect(() => {
-    dialog.current?.showModal();
+    const node = dialog.current;
+    // Guard against React StrictMode double-mounting calling showModal on an open dialog.
+    if (node && !node.open) node.showModal();
+    heading.current?.focus();
+    return () => node?.close();
   }, []);
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -53,13 +58,13 @@ export function ReviewDecisionDialog({
       className="review-dialog"
       aria-labelledby="review-decision-title"
       onCancel={(event) => {
-        if (busy) event.preventDefault();
-        else onClose();
+        event.preventDefault();
+        if (!busy) onClose();
       }}
     >
       <form onSubmit={(event) => void submit(event)}>
         <p className="eyebrow">EMPLOYEE DECISION</p>
-        <h2 id="review-decision-title">
+        <h2 id="review-decision-title" ref={heading} tabIndex={-1}>
           {decision === "approve" ? "Approve transfer" : "Reject request"}
         </h2>
         <p>{memberName}</p>

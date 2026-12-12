@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 
@@ -37,6 +37,8 @@ export function AppShell({ children }: Readonly<{ children: React.ReactNode }>) 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [demoRevision, setDemoRevision] = useState(0);
   const [connectionState, setConnectionState] = useState<ConnectionState>("checking");
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     let active = true;
@@ -51,25 +53,46 @@ export function AppShell({ children }: Readonly<{ children: React.ReactNode }>) 
     return () => { active = false; };
   }, []);
 
-  function closeMobileNav() { setMobileOpen(false); }
+  const closeMobileNav = useCallback((restoreFocus = false) => {
+    setMobileOpen(false);
+    if (restoreFocus) requestAnimationFrame(() => menuButtonRef.current?.focus());
+  }, []);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    // Wait one frame so visibility: visible is flushed before focusing inside the drawer.
+    const frame = requestAnimationFrame(() => closeButtonRef.current?.focus());
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") closeMobileNav(true);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [mobileOpen, closeMobileNav]);
 
   return (
     <div className="app-shell">
-      <aside className={`app-sidebar${mobileOpen ? " app-sidebar--open" : ""}`} aria-label="Primary navigation">
+      <a className="skip-link" href="#main-content">Skip to main content</a>
+      <aside id="primary-sidebar" className={`app-sidebar${mobileOpen ? " app-sidebar--open" : ""}`} aria-label="Primary navigation">
         <div className="sidebar-brand-row">
-          <Link className="sidebar-brand" href="/" onClick={closeMobileNav}>
+          <Link className="sidebar-brand" href="/" onClick={() => closeMobileNav()}>
             <span className="sidebar-brand__mark" aria-hidden="true">C</span>
             <span className="sidebar-brand__words"><span>COHABS</span><strong>CASCADE</strong></span>
           </Link>
-          <button className="mobile-close" type="button" onClick={closeMobileNav} aria-label="Close navigation">×</button>
+          <button ref={closeButtonRef} className="mobile-close" type="button" onClick={() => closeMobileNav(true)} aria-label="Close navigation">×</button>
         </div>
         <div className="sidebar-context"><span className="sidebar-context__label">Demo workspace</span><span className="sidebar-context__value">Madrid / Olavide 12</span></div>
-        <nav className="sidebar-nav">
+        <nav className="sidebar-nav" aria-label="Workspace navigation">
           {navGroups.map((group) => <div className="nav-group" key={group.label}>
             <p className="nav-group__label">{group.label}</p>
-            {group.items.map((item) => <a className={`nav-item${isActivePath(pathname, item.href) ? " nav-item--active" : ""}`} href={item.href} key={item.href} onClick={closeMobileNav}>
-              <span className="nav-item__short" aria-hidden="true">{item.short}</span><span>{item.label}</span>
-            </a>)}
+            {group.items.map((item) => {
+              const active = isActivePath(pathname, item.href);
+              return <a className={`nav-item${active ? " nav-item--active" : ""}`} href={item.href} key={item.href} aria-current={active ? "page" : undefined} onClick={() => closeMobileNav()}>
+                <span className="nav-item__short" aria-hidden="true">{item.short}</span><span>{item.label}</span>
+              </a>;
+            })}
           </div>)}
         </nav>
         <div className="sidebar-footer">
@@ -85,16 +108,16 @@ export function AppShell({ children }: Readonly<{ children: React.ReactNode }>) 
           }} />
         </div>
       </aside>
-      {mobileOpen && <button className="sidebar-scrim" type="button" onClick={closeMobileNav} aria-label="Close navigation" />}
+      {mobileOpen && <button className="sidebar-scrim" type="button" onClick={() => closeMobileNav(true)} aria-label="Close navigation" />}
       <div className="app-main">
         <header className="topbar">
           <div className="topbar__leading">
-            <button className="mobile-menu" type="button" onClick={() => setMobileOpen(true)} aria-label="Open navigation"><span /><span /><span /></button>
+            <button ref={menuButtonRef} className="mobile-menu" type="button" aria-expanded={mobileOpen} aria-controls="primary-sidebar" onClick={() => setMobileOpen(true)} aria-label="Open navigation"><span /><span /><span /></button>
             <div className="breadcrumb" aria-label="Breadcrumb"><span>Olavide</span><span aria-hidden="true">/</span><strong>{pathname === "/" ? "Overview" : pathname.slice(1).replaceAll("-", " ")}</strong></div>
           </div>
           <div className="topbar__actions"><ConnectionStatus state={connectionState} /><NotificationButton key={demoRevision} /><PersonaSwitcher /></div>
         </header>
-        <main className="app-content" key={demoRevision}>{children}</main>
+        <main id="main-content" tabIndex={-1} className="app-content" key={demoRevision}>{children}</main>
       </div>
     </div>
   );

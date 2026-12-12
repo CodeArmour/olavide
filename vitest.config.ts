@@ -7,6 +7,8 @@ export default defineConfig({
       "**/.next/**",
       "tests/e2e/golden-path.spec.ts",
       "tests/e2e/reset-after-demo.spec.ts",
+      "tests/e2e/responsive.spec.ts",
+      "tests/e2e/accessibility.spec.ts",
     ],
     environment: "node",
     // Integration files share the seeded MySQL database and Reset Demo clears

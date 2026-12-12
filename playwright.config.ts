@@ -11,7 +11,12 @@ if (!["127.0.0.1", "localhost"].includes(new URL(database).hostname)) {
 process.env.DATABASE_URL = database;
 export default defineConfig({
   testDir: "tests/e2e",
-  testMatch: ["golden-path.spec.ts", "reset-after-demo.spec.ts"],
+  testMatch: [
+    "golden-path.spec.ts",
+    "reset-after-demo.spec.ts",
+    "responsive.spec.ts",
+    "accessibility.spec.ts",
+  ],
   workers: 1,
   fullyParallel: false,
   timeout: 90000,
