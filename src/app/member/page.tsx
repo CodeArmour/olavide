@@ -46,6 +46,8 @@ export default function MemberPage() {
         <div className="member-page-header__meta"><span>Viewing as</span><strong>{selectedPersona.label}</strong></div>
       </header>
 
+      {selectedPersona.kind === "member" && <a className="notice-entry" href="/notice"><span>Planning a move? Explore your next chapter.</span><strong>Give notice →</strong></a>}
+
       {!selectedPersona.houseId || !selectedPersona.memberId ? (
         <div className="member-state" role="status">
           <p className="eyebrow">MEMBER VIEW REQUIRED</p>

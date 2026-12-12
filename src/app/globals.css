@@ -141,6 +141,44 @@ button:focus-visible, a:focus-visible, select:focus-visible { outline: 2px solid
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 
 .member-page { display: grid; gap: 20px; }
+.notice-entry { display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding:18px;border:1px solid var(--portal-black);text-decoration:none;background:var(--portal-yellow);font-size:13px; }
+.notice-workspace { display:grid;gap:20px; }
+.notice-heading h2 { margin:10px 0;font:700 24px/1.1 var(--font-mono);text-transform:uppercase;letter-spacing:-.05em; }
+.notice-heading p:not(.eyebrow),.notice-results>div>p:not(.eyebrow) { max-width:750px;margin:0;color:var(--portal-muted);font-size:14px;line-height:1.5; }
+.notice-form { border:1px solid var(--portal-border);background:var(--portal-cream); }
+.notice-current { display:flex;gap:20px;margin:0;padding:16px 20px;border-bottom:1px solid var(--portal-border);font-size:13px; }
+.notice-form__fields { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;padding:20px; }
+.notice-form label { display:grid;align-content:start;gap:8px;font-size:13px;font-weight:600; }
+.notice-form input,.notice-form select,.notice-form textarea { width:100%;min-width:0;min-height:44px;padding:10px;border:1px solid var(--portal-border);border-radius:0;background:white;color:black;font:14px var(--font-sans); }
+.notice-form input:focus-visible,.notice-form textarea:focus-visible {outline:2px solid black;outline-offset:3px;}
+.notice-form small { color:var(--portal-muted);font-size:11px;font-weight:400;line-height:1.4; }
+.notice-form__notes {grid-column:1/-1;}
+.notice-form__footer {display:flex;align-items:center;justify-content:space-between;gap:20px;padding:20px;border-top:1px solid var(--portal-border);}
+.notice-form__footer p {max-width:450px;margin:0;color:var(--portal-muted);font-size:12px;line-height:1.5;}
+.notice-form__footer button {min-height:46px;padding:10px 16px;border:1px solid black;background:var(--portal-yellow);color:black;font-size:13px;font-weight:700;cursor:pointer;}
+.notice-form__footer button:disabled {opacity:.6;cursor:progress;}
+.notice-confirmation {display:grid;gap:10px;padding:22px;background:var(--portal-yellow);border:1px solid black;}
+.notice-confirmation h3,.notice-results h3 {margin:0;font:700 22px/1.2 var(--font-mono);letter-spacing:-.05em;text-transform:uppercase;}
+.notice-confirmation p:not(.eyebrow) {margin:0;font-size:13px;line-height:1.5;}
+.notice-confirmation a {font-size:13px;font-weight:700;}
+.notice-results {display:grid;gap:16px;}
+.notice-results h3 {margin:8px 0;}
+.notice-match-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;}
+.notice-match {min-width:0;padding:18px;border:1px solid var(--portal-border);background:var(--portal-white);}
+.notice-match header {display:flex;align-items:start;justify-content:space-between;gap:12px;}
+.notice-match__score {font:700 36px/.9 var(--font-mono);letter-spacing:-.06em;}
+.notice-match__score small {font-size:12px;letter-spacing:0;}
+.notice-match h3 {margin:20px 0 8px;font:700 21px/1.1 var(--font-mono);text-transform:uppercase;}
+.notice-match p {margin:8px 0;color:var(--portal-muted);font-size:12px;line-height:1.5;overflow-wrap:anywhere;}
+.notice-match .notice-match__rent {color:black;font:700 22px/1.3 var(--font-mono);}
+.notice-match__rent small {font-size:11px;}
+.notice-match dl {display:grid;gap:7px;margin:16px 0;padding:14px 0;border-block:1px solid var(--portal-border);}
+.notice-match dl div {display:flex;justify-content:space-between;gap:10px;font:11px/1.2 var(--font-mono);text-transform:uppercase;}
+.notice-match dd {margin:0;}
+.notice-match .notice-match__reason {color:black;}
+.notice-attribution {margin:0;color:var(--portal-muted);font-size:11px;line-height:1.5;}
+@media(max-width:1050px){.notice-match-grid{grid-template-columns:1fr;}.notice-form__footer{align-items:stretch;flex-direction:column;}}
+@media(max-width:600px){.notice-form__fields{grid-template-columns:1fr;padding:16px;}.notice-current,.notice-form__footer{padding:16px;}.notice-heading h2{font-size:21px;}}
 .member-page-header { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; padding: 24px; border: 1px solid var(--portal-border); background: var(--portal-cream); }
 .member-page-header h1 { max-width: 720px; margin: 10px 0 8px; font: 500 clamp(32px, 5vw, 64px)/.95 var(--font-mono); letter-spacing: -.08em; text-transform: uppercase; }
 .member-page-header__lede { max-width: 640px; margin: 0; color: var(--portal-muted); font-size: 15px; line-height: 1.5; }
