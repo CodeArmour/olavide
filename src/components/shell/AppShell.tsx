@@ -35,6 +35,7 @@ export function AppShell({ children }: Readonly<{ children: React.ReactNode }>) 
   const pathname = usePathname();
   const { reloadPersonas, selectedPersona } = usePersona();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [demoRevision, setDemoRevision] = useState(0);
   const [connectionState, setConnectionState] = useState<ConnectionState>("checking");
 
   useEffect(() => {
@@ -76,7 +77,12 @@ export function AppShell({ children }: Readonly<{ children: React.ReactNode }>) 
             <span className="sidebar-persona__avatar" aria-hidden="true">{selectedPersona.label.slice(0, 2).toUpperCase()}</span>
             <span><span className="sidebar-persona__label">Current persona</span><strong>{selectedPersona.label}</strong></span>
           </div>
-          <ResetDemoButton onReset={reloadPersonas} />
+          <ResetDemoButton onReset={async () => {
+            await reloadPersonas();
+            // Reset changes server data without changing the route or persona.
+            // Remount workflow views so their cached signed/notice state clears.
+            setDemoRevision(value => value + 1);
+          }} />
         </div>
       </aside>
       {mobileOpen && <button className="sidebar-scrim" type="button" onClick={closeMobileNav} aria-label="Close navigation" />}
@@ -86,9 +92,9 @@ export function AppShell({ children }: Readonly<{ children: React.ReactNode }>) 
             <button className="mobile-menu" type="button" onClick={() => setMobileOpen(true)} aria-label="Open navigation"><span /><span /><span /></button>
             <div className="breadcrumb" aria-label="Breadcrumb"><span>Olavide</span><span aria-hidden="true">/</span><strong>{pathname === "/" ? "Overview" : pathname.slice(1).replaceAll("-", " ")}</strong></div>
           </div>
-          <div className="topbar__actions"><ConnectionStatus state={connectionState} /><NotificationButton /><PersonaSwitcher /></div>
+          <div className="topbar__actions"><ConnectionStatus state={connectionState} /><NotificationButton key={demoRevision} /><PersonaSwitcher /></div>
         </header>
-        <main className="app-content">{children}</main>
+        <main className="app-content" key={demoRevision}>{children}</main>
       </div>
     </div>
   );

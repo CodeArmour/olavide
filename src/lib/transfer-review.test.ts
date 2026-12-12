@@ -14,6 +14,21 @@ const callSlot = () =>
 describe("transfer review transactions", () => {
   beforeEach(() => resetDemo());
   afterEach(() => resetDemo());
+  it("rejects a destination after the committed departure without changing the replacement or either room", async () => {
+    const notice = await submitNotice({ memberId: "usr_01598", leaseId: "les_01598", reason: "moving_city", targetCityId: "cty_par", moveoutDate: "2027-01-10" });
+    await claimHouseDibs("usr_01553", "rom_0490");
+    const target = (await getMarketRooms("cty_par")).rooms.find(r => r.availableFrom > "2027-01-10")!;
+    expect(target).toBeDefined();
+    const snapshot = async () => ({
+      notice: await prisma.exitNotice.findUnique({ where: { id: notice.notice.id } }),
+      cascade: await prisma.roomCascade.findUnique({ where: { id: notice.cascade.id } }),
+      leases: await prisma.lease.findMany({ where: { roomId: { in: ["rom_0490", target.roomId] } }, orderBy: { id: "asc" } }),
+      rooms: await prisma.room.findMany({ where: { id: { in: ["rom_0490", target.roomId] } }, orderBy: { id: "asc" } }),
+    });
+    const before = await snapshot();
+    await expect(expressTransfer({ memberId: "usr_01598", roomId: target.roomId })).rejects.toMatchObject({ code: "DATE_COORDINATION_REQUIRED" });
+    expect(await snapshot()).toEqual(before);
+  });
   async function room() {
     return (await getMarketRooms()).rooms.find((r) => r.houseId !== "hse_001")!;
   }
