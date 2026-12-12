@@ -193,6 +193,8 @@ async function seedWriteups(tx: DemoTransaction) {
 }
 
 export async function resetDemo(client = prisma) {
+  // Hosted MySQL round trips can exceed Prisma's five-second default. Keep
+  // restoration, cleanup and reseeding atomic, with a bounded reset-only budget.
   return client.$transaction(async (tx) => {
     const restoredPatches = await restoreBaselinePatches(tx);
 
@@ -243,7 +245,7 @@ export async function resetDemo(client = prisma) {
       preferencesSeeded: DEMO_PREFERENCES.length,
       writeupsSeeded: DEMO_WRITEUPS.length,
     };
-  });
+  }, { maxWait: 10000, timeout: 30000 });
 }
 
 export const demoSeed = {
