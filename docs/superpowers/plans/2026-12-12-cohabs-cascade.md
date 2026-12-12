@@ -160,7 +160,7 @@ Tests:
 
 - [x] Task 0 — Contract and design alignment
 - [~] Task 1 — Runnable foundation and verified MySQL connection
-- [ ] Task 2 — Idempotent demo reset and hero personas
+- [~] Task 2 — Idempotent demo reset and hero personas
 - [ ] Task 3 — Portal-native shell and persona switching
 - [ ] Task 4 — Operations overview and vacancy list
 - [ ] Task 5 — House blueprint and priority claims
@@ -266,12 +266,12 @@ Approved by the user in chat on 2026-12-12 and recorded on pull request #1.
 - Consumes: prisma.
 - Produces: resetDemo(), POST /api/demo/reset, and GET /api/personas.
 
-- [ ] Write failing tests proving reset can run twice and produces the same database state.
-- [ ] Record baseline values before modifying supplied rows.
-- [ ] Remove all demo-prefixed rows and clear additive workflow rows.
-- [ ] Seed Ines, Chiara, Emma preferences, and two synthetic write-up examples.
-- [ ] Return the four hero persona presets from GET /api/personas.
-- [ ] Run tests twice against the local MySQL database.
+- [x] Write failing tests proving reset can run twice and produces the same database state.
+- [x] Record baseline values before modifying supplied rows.
+- [x] Remove all demo-prefixed rows and clear additive workflow rows.
+- [x] Seed Ines, Chiara, Emma preferences, and two synthetic write-up examples.
+- [x] Return the four hero persona presets from GET /api/personas.
+- [x] Run tests twice against the local MySQL database.
 
 **Manual acceptance:**
 
