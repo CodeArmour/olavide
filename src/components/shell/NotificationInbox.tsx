@@ -14,7 +14,8 @@ type Notification = {
 export function NotificationInbox({
   memberId,
   newcomer,
-}: Readonly<{ memberId: string | null; newcomer: boolean }>) {
+  disabled = false,
+}: Readonly<{ memberId: string | null; newcomer: boolean; disabled?: boolean }>) {
   const [open, setOpen] = useState(false);
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [unread, setUnread] = useState(0);
@@ -92,6 +93,7 @@ export function NotificationInbox({
     >
       <button
         ref={trigger}
+        disabled={disabled}
         className="icon-button"
         type="button"
         aria-label={`Notifications${unread ? `, ${unread} unread` : ""}`}

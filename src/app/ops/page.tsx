@@ -190,7 +190,7 @@ export default function OpsPage() {
             <h2 id="vacancy-heading">Rooms needing attribution</h2>
             <p>
               Empty now or approaching availability within the next 90 days.
-              Candidate panels arrive in the next workflow slice.
+              Open room candidates to compare housemate priority, internal transfers and newcomer matches.
             </p>
           </div>
           <div className="ops-room-count" aria-live="polite">

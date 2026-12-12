@@ -2,6 +2,12 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   test: {
+    exclude: [
+      "**/node_modules/**",
+      "**/.next/**",
+      "tests/e2e/golden-path.spec.ts",
+      "tests/e2e/reset-after-demo.spec.ts",
+    ],
     environment: "node",
     // Integration files share the seeded MySQL database and Reset Demo clears
     // workflow tables globally; parallel files can erase another test's state.

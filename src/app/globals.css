@@ -435,3 +435,9 @@ button.blueprint-room:hover, button.blueprint-room:focus-visible { border-color:
 @media(max-width:767px) {.review-row dl {grid-template-columns:1fr;}.review-dialog {padding:16px;}.transfer-actions button {flex:1;}}
 
 .dibs-claim input:focus-visible,.review-dialog textarea:focus-visible {outline:2px solid #000;outline-offset:3px;}
+.candidate-panel { text-align: left; padding: 18px; border: 1px solid var(--portal-black); white-space: normal; }
+.candidate-panel header { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.candidate-panel h3, .candidate-panel h4 { font-family: var(--font-mono); }
+.candidate-panel section { margin-top: 20px; }
+.candidate-panel li { padding: 12px 0; border-top: 1px solid var(--portal-border); overflow-wrap: anywhere; }
+.candidate-panel p { margin: 8px 0; }
