@@ -159,7 +159,7 @@ Tests:
 ## Master Checklist
 
 - [x] Task 0 — Contract and design alignment
-- [ ] Task 1 — Runnable foundation and verified MySQL connection
+- [~] Task 1 — Runnable foundation and verified MySQL connection
 - [ ] Task 2 — Idempotent demo reset and hero personas
 - [ ] Task 3 — Portal-native shell and persona switching
 - [ ] Task 4 — Operations overview and vacancy list
@@ -231,13 +231,13 @@ Approved by the user in chat on 2026-12-12 and recorded on pull request #1.
 
 - Produces: prisma, GET /api/health, base layout, and test/build scripts.
 
-- [ ] Write a failing health-route test for app, database, and timestamp fields.
-- [ ] Scaffold the minimal Next.js application.
-- [ ] Introspect or map the 11 supplied tables without altering them.
-- [ ] Add the 9 empty additive models.
-- [ ] Implement validated DATABASE_URL loading.
-- [ ] Implement GET /api/health with a SELECT 1 database check.
-- [ ] Run unit tests, typecheck, lint, build, and Prisma validation.
+- [x] Write a failing health-route test for app, database, and timestamp fields.
+- [x] Scaffold the minimal Next.js application.
+- [x] Introspect or map the 11 supplied tables without altering them.
+- [x] Add the 9 empty additive models.
+- [x] Implement validated DATABASE_URL loading.
+- [x] Implement GET /api/health with a SELECT 1 database check.
+- [x] Run unit tests, typecheck, lint, build, and Prisma validation.
 
 **Manual acceptance:**
 

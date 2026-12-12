@@ -1,0 +1,301 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model City {
+  id           String  @id @db.VarChar(16)
+  name         String? @db.VarChar(255)
+  countryCode  String? @db.VarChar(255)
+  currency     String? @db.VarChar(255)
+  timezone     String? @db.VarChar(255)
+  @@map("cities")
+}
+
+model House {
+  id             String    @id @db.VarChar(16)
+  cityId         String?   @db.VarChar(16)
+  name           String?   @db.VarChar(255)
+  district       String?   @db.VarChar(255)
+  openingDate    DateTime? @db.Date
+  bedrooms       Int?
+  bathrooms      Int?
+  totalSurface   Int?
+  energyClass    String?   @db.VarChar(255)
+  atmosphere     String?   @db.VarChar(255)
+  monthlyCharges Decimal?  @db.Decimal(10, 2)
+  @@map("houses")
+}
+
+model Room {
+  id               String    @id @db.VarChar(16)
+  houseId          String?   @db.VarChar(16)
+  number           Int?
+  floor            Int?
+  category         String?   @db.VarChar(255)
+  surface          Int?
+  rent             Decimal?  @db.Decimal(10, 2)
+  deposit          Decimal?  @db.Decimal(10, 2)
+  bathroom         String?   @db.VarChar(255)
+  hasBalcony       Boolean?  @db.TinyInt
+  availabilityDate DateTime? @db.Date
+  isOffMarket      Boolean?  @db.TinyInt
+  @@map("rooms")
+}
+
+model Member {
+  id               String    @id @db.VarChar(16)
+  firstName        String?   @db.VarChar(255)
+  lastName         String?   @db.VarChar(255)
+  email            String?   @db.VarChar(255)
+  birthdate        DateTime? @db.Date
+  nationality      String?   @db.VarChar(255)
+  job              String?   @db.VarChar(255)
+  employment       String?   @db.VarChar(255)
+  interests        String?   @db.VarChar(255)
+  isHouseAmbassador Boolean?  @db.TinyInt
+  createdAt        DateTime? @db.DateTime(0)
+  @@map("members")
+}
+
+model Lease {
+  id            String    @id @db.VarChar(16)
+  memberId      String?   @db.VarChar(16)
+  roomId        String?   @db.VarChar(16)
+  houseId       String?   @db.VarChar(16)
+  status        String?   @db.VarChar(255)
+  signatureDate DateTime? @db.Date
+  startDate     DateTime? @db.Date
+  endDate       DateTime? @db.Date
+  moveInDate    DateTime? @db.Date
+  moveoutDate   DateTime? @db.Date
+  rentAmount    Decimal?  @db.Decimal(10, 2)
+  depositAmount Decimal?  @db.Decimal(10, 2)
+  endType       String?   @db.VarChar(255)
+  moveoutReason String?   @db.VarChar(255)
+  @@map("leases")
+}
+
+model Application {
+  id               String    @id @db.VarChar(16)
+  memberId         String?   @db.VarChar(16)
+  cityId           String?   @db.VarChar(16)
+  houseId          String?   @db.VarChar(16)
+  leaseId          String?   @db.VarChar(16)
+  status           String?   @db.VarChar(255)
+  leadSource       String?   @db.VarChar(255)
+  leadProfile      String?   @db.VarChar(255)
+  preferredRoomType String?  @db.VarChar(255)
+  budgetMin        Decimal?  @db.Decimal(10, 2)
+  budgetMax        Decimal?  @db.Decimal(10, 2)
+  moveinDate       DateTime? @db.Date
+  durationMonths   Int?
+  churnReason      String?   @db.VarChar(255)
+  createdAt        DateTime? @db.DateTime(0)
+  @@map("applications")
+}
+
+model Ticket {
+  id                 String    @id @db.VarChar(16)
+  houseId            String?   @db.VarChar(16)
+  memberId           String?   @db.VarChar(16)
+  leaseId            String?   @db.VarChar(16)
+  category           String?   @db.VarChar(255)
+  subcategory        String?   @db.VarChar(255)
+  title              String?   @db.VarChar(255)
+  description        String?   @db.Text
+  status             String?   @db.VarChar(255)
+  priority           String?   @db.VarChar(255)
+  scope              String?   @db.VarChar(255)
+  accountableCategory String?  @db.VarChar(255)
+  source             String?   @db.VarChar(255)
+  createdAt          DateTime? @db.DateTime(0)
+  solvedAt           DateTime? @db.DateTime(0)
+  @@map("tickets")
+}
+
+model Club {
+  id            String    @id @db.VarChar(16)
+  cityId        String?   @db.VarChar(16)
+  name          String?   @db.VarChar(255)
+  cohabsCategory String?  @db.VarChar(255)
+  description   String?   @db.Text
+  visibility    String?   @db.VarChar(255)
+  capacity      Int?
+  createdAt     DateTime? @db.DateTime(0)
+  @@map("clubs")
+}
+
+model ClubMember {
+  id        String    @id @db.VarChar(16)
+  clubId    String?   @db.VarChar(16)
+  memberId  String?   @db.VarChar(16)
+  role      String?   @db.VarChar(255)
+  status    String?   @db.VarChar(255)
+  createdAt DateTime? @db.DateTime(0)
+  @@map("club_members")
+}
+
+model Event {
+  id             String    @id @db.VarChar(16)
+  cityId         String?   @db.VarChar(16)
+  clubId         String?   @db.VarChar(16)
+  houseId        String?   @db.VarChar(16)
+  ownerType      String?   @db.VarChar(255)
+  ownerId        String?   @db.VarChar(16)
+  title          String?   @db.VarChar(255)
+  cohabsCategory String?   @db.VarChar(255)
+  visibility     String?   @db.VarChar(255)
+  capacity       Int?
+  startsAt       DateTime? @db.DateTime(0)
+  endsAt         DateTime? @db.DateTime(0)
+  cancelledAt    DateTime? @db.DateTime(0)
+  @@map("events")
+}
+
+model EventAttendee {
+  id        String    @id @db.VarChar(16)
+  eventId   String?   @db.VarChar(16)
+  memberId  String?   @db.VarChar(16)
+  role      String?   @db.VarChar(255)
+  status    String?   @db.VarChar(255)
+  createdAt DateTime? @db.DateTime(0)
+  @@map("event_attendees")
+}
+
+model RoomPriorityClaim {
+  id         String    @id @db.VarChar(32)
+  roomId     String    @db.VarChar(16)
+  houseId    String    @db.VarChar(16)
+  memberId   String    @db.VarChar(16)
+  status     String    @db.VarChar(32)
+  notifiedAt DateTime? @db.DateTime(0)
+  expiresAt  DateTime? @db.DateTime(0)
+  createdAt  DateTime  @default(now()) @db.DateTime(0)
+  @@map("room_priority_claims")
+}
+
+model RoomCascade {
+  id                  String    @id @db.VarChar(32)
+  roomId              String    @db.VarChar(16)
+  houseId             String    @db.VarChar(16)
+  sourceLeaseId       String?   @db.VarChar(16)
+  parentCascadeId     String?   @db.VarChar(32)
+  stage               String    @db.VarChar(32)
+  hopCount            Int       @default(0)
+  dibsExpiresAt       DateTime? @db.DateTime(0)
+  availableFrom       DateTime? @db.Date
+  attributedToMemberId String?  @db.VarChar(16)
+  newLeaseId          String?   @db.VarChar(16)
+  createdAt           DateTime  @default(now()) @db.DateTime(0)
+  updatedAt           DateTime  @updatedAt @db.DateTime(0)
+  @@map("room_cascades")
+}
+
+model ExitNotice {
+  id               String    @id @db.VarChar(32)
+  leaseId          String    @db.VarChar(16)
+  memberId         String    @db.VarChar(16)
+  roomId           String    @db.VarChar(16)
+  houseId          String    @db.VarChar(16)
+  reason           String    @db.VarChar(64)
+  targetCityId     String?   @db.VarChar(16)
+  workplaceAddress String?   @db.VarChar(255)
+  workplaceLat     Decimal?  @db.Decimal(10, 7)
+  workplaceLng     Decimal?  @db.Decimal(10, 7)
+  notes            String?   @db.Text
+  moveoutDate      DateTime? @db.Date
+  status           String    @db.VarChar(32)
+  createdAt        DateTime  @default(now()) @db.DateTime(0)
+  @@map("exit_notices")
+}
+
+model ApplicantPreference {
+  id                String    @id @db.VarChar(32)
+  memberId          String    @db.VarChar(16)
+  applicationId     String    @db.VarChar(16)
+  cityId            String    @db.VarChar(16)
+  desiredAtmosphere String?   @db.VarChar(255)
+  interests         Json?
+  workplaceAddress  String?   @db.VarChar(255)
+  workplaceLat      Decimal?  @db.Decimal(10, 7)
+  workplaceLng      Decimal?  @db.Decimal(10, 7)
+  freeTextVibe      String?   @db.Text
+  preferredBathroom String?   @db.VarChar(64)
+  wantsBalcony      Boolean?  @db.TinyInt
+  createdAt         DateTime  @default(now()) @db.DateTime(0)
+  updatedAt         DateTime  @updatedAt @db.DateTime(0)
+  @@map("applicant_preferences")
+}
+
+model RoomProposal {
+  id             String    @id @db.VarChar(32)
+  roomId         String    @db.VarChar(16)
+  memberId       String    @db.VarChar(16)
+  applicationId  String?   @db.VarChar(16)
+  cascadeId      String?   @db.VarChar(32)
+  source         String    @db.VarChar(32)
+  matchScore     Decimal   @db.Decimal(5, 2)
+  scoreBreakdown Json?
+  distanceKm     Decimal?  @db.Decimal(8, 2)
+  aiReason       String?   @db.Text
+  status         String    @db.VarChar(32)
+  isNewPush      Boolean   @default(false) @db.TinyInt
+  createdAt      DateTime  @default(now()) @db.DateTime(0)
+  @@map("room_proposals")
+}
+
+model MemberWriteup {
+  id         String    @id @db.VarChar(32)
+  memberId   String    @db.VarChar(16)
+  houseId    String    @db.VarChar(16)
+  category   String    @db.VarChar(32)
+  severity   String    @db.VarChar(32)
+  summary    String    @db.Text
+  reportedAt DateTime  @db.DateTime(0)
+  resolved   Boolean   @default(false) @db.TinyInt
+  @@map("member_writeups")
+}
+
+model TransferRequest {
+  id               String    @id @db.VarChar(32)
+  memberId         String    @db.VarChar(16)
+  fromRoomId       String    @db.VarChar(16)
+  fromLeaseId      String    @db.VarChar(16)
+  toRoomId         String    @db.VarChar(16)
+  cascadeId        String?   @db.VarChar(32)
+  reviewReason     String    @db.VarChar(32)
+  status           String    @db.VarChar(32)
+  preferredCallSlot DateTime? @db.DateTime(0)
+  reviewNotes      String?   @db.Text
+  createdAt        DateTime  @default(now()) @db.DateTime(0)
+  updatedAt        DateTime  @updatedAt @db.DateTime(0)
+  @@map("transfer_requests")
+}
+
+model Notification {
+  id        String    @id @db.VarChar(32)
+  memberId  String    @db.VarChar(16)
+  type      String    @db.VarChar(64)
+  title     String    @db.VarChar(255)
+  body      String    @db.Text
+  roomId    String?   @db.VarChar(16)
+  cascadeId String?   @db.VarChar(32)
+  read      Boolean   @default(false) @db.TinyInt
+  createdAt DateTime  @default(now()) @db.DateTime(0)
+  @@map("notifications")
+}
+
+model DemoBaselinePatch {
+  id           String   @id @db.VarChar(32)
+  tableName    String   @db.VarChar(64)
+  recordId     String   @db.VarChar(32)
+  field        String   @db.VarChar(64)
+  originalValue String? @db.Text
+  createdAt    DateTime @default(now()) @db.DateTime(0)
+  @@map("demo_baseline_patches")
+}

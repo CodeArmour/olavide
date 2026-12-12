@@ -1,0 +1,18 @@
+:root {
+  --canvas: #ffffff;
+  --ink: #000000;
+  --yellow: #feff77;
+  --linen: #faf0e6;
+  --border: #e5ded8;
+  --muted: #6f6a63;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--canvas); color: var(--ink); font-family: Arial, Helvetica, sans-serif; }
+a { color: inherit; }
+.landing { min-height: 100vh; display: grid; align-content: center; gap: 20px; padding: 48px; max-width: 760px; }
+.eyebrow { font: 700 12px/1 "Courier New", monospace; letter-spacing: .16em; margin: 0; }
+h1 { font-size: clamp(42px, 8vw, 88px); line-height: .95; letter-spacing: -.06em; margin: 0; max-width: 700px; }
+.lede { color: var(--muted); font-size: 18px; max-width: 520px; }
+.landing a { display: inline-block; width: fit-content; padding: 14px 18px; background: var(--yellow); border: 1px solid var(--ink); text-decoration: none; font-weight: 700; }
+@media (max-width: 600px) { .landing { padding: 24px 16px; } }
