@@ -43,7 +43,7 @@ If Microsoft Edge is already installed on Windows, use `PLAYWRIGHT_CHANNEL=msedg
 
 `GET /api/ops/rooms/[roomId]/candidates` returns the room, current stage, signed winner and three ranked tiers. Invalid IDs return 400, missing rooms 404 and unavailable data 503 with a retry message.
 
-- House Dibs: same-house current residents with watching/notified claims, ordered by queue position.
+- House Dibs: same-house current residents with watching/notified claims, ordered by the same departure-filtered queue used for signing. Watchers who give notice or already have a signed upcoming lease do not block the next resident's position.
 - Existing members: saved retention offers and unresolved transfer requests, with current conduct/cooldown eligibility. These are recorded intentions, not a claim that every resident wants to move.
 - Newcomers: current city/application/preference matches from the same matching engine as their pool, ranked by score. A legacy nurtured lead with a current offer can appear; a terminal application cannot. This keeps imported Emma visible after the push without changing her supplied application at reset.
 - A signed or attributed room shows its winner rather than actionable candidates. Off-market rooms have no candidates. Inspecting candidates creates no proposals and does not fast-forward a cascade.
@@ -57,9 +57,16 @@ The Playwright golden-path spec drives the UI from priority watch through Ines's
 
 The focused service tests cover candidate tiering, current eligibility, closed applications, read-only inspection and HTTP errors. The deferred late-destination regression checks that rejected date coordination preserves the original notice, both rooms and the signed replacement.
 
-Verified locally: **93 tests across 26 Vitest files**, plus **8 Playwright tests** using installed Microsoft Edge. The browser journey completed in 55 seconds; the complete browser run took 1.7 minutes. Lint and TypeScript checks passed. Browser traces and reports are ignored; the full run logs are retained in the task's local review workspace.
+Final code commit `730246f`: **94 tests across 26 Vitest files**, plus **8 Playwright tests** using installed Microsoft Edge. After the review fix, the complete browser journey took 51.2 seconds and the full browser run 1.6 minutes. Lint, TypeScript and the production build passed again. Browser traces and reports are ignored; full run logs are retained in the task's local review workspace.
 
 RED→GREEN evidence: the candidate engine was missing before its tests; the signed-state reset regression failed before the shell remount; the candidate panel exceeded 390px before moving below the table. The full UI run also caught early clicks during promotion and persona restoration, now blocked until those transitions complete.
+
+Independent review found one important mismatch: a watcher who had given notice stayed in Ops priority while signing skipped them. Its regression failed with that watcher first and the next resident second, then passed after Ops reused `priorityMembers()`. The final 94-test and 8-browser checks include this fix. No other review findings remain open.
+
+Production-build browser smoke also passed. At a 390px viewport, candidate details measured 313px wide, and document client/scroll widths were both375px (15px scrollbar). Reset cleared the expanded panel and filters without reloading. The local database was restored after the screenshots; the hosted pitch database was not changed.
+
+![Desktop candidates](screenshots/task-12/desktop.png)
+![Mobile candidates](screenshots/task-12/mobile.png)
 
 ## Limits and rollback
 
