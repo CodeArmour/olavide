@@ -2,6 +2,10 @@
 import React, { useEffect, useState } from "react";
 import type { NoticeReason } from "../../lib/matchmaker";
 import type { RetentionMatch } from "../../lib/notices";
+import {
+  TransferEligibilityPanel,
+  useMemberTransferState,
+} from "./TransferEligibilityPanel";
 import { MatchCard } from "./MatchCard";
 type Context = {
   lease: {
@@ -16,11 +20,12 @@ type Context = {
   result: Result | null;
 };
 type Result = {
-  cascade: { id: string; dibsExpiresAt: string };
+  cascade: { id: string };
   matches: RetentionMatch[];
   geocode: { source: string } | null;
 };
 export function NoticeForm({ memberId }: Readonly<{ memberId: string }>) {
+  const transfer = useMemberTransferState(memberId);
   const [context, setContext] = useState<Context | null>(null);
   const [reason, setReason] = useState<NoticeReason>("moving_city");
   const [result, setResult] = useState<Result | null>(null);
@@ -85,6 +90,7 @@ export function NoticeForm({ memberId }: Readonly<{ memberId: string }>) {
           hours and find alternatives that fit your next chapter.
         </p>
       </header>
+      <TransferEligibilityPanel data={transfer.data} error={transfer.error} />
       {error && (
         <div className="member-state member-state--error" role="alert">
           <p>{error}</p>
@@ -102,14 +108,25 @@ export function NoticeForm({ memberId }: Readonly<{ memberId: string }>) {
         </div>
       )}
       {!context && !error && <p role="status">Loading your current lease…</p>}
-      {result ? (
+      {transfer.data?.signedLease ? (
+        <div className="notice-confirmation" role="status">
+          <p className="eyebrow">TRANSFER CONFIRMED</p>
+          <h3>Your new lease is signed.</h3>
+          <p>
+            Your new home starts{" "}
+            {transfer.data.signedLease.startDate.slice(0, 10)}. Check the Member
+            Hub for your previous room’s current attribution.
+          </p>
+          <a href="/member">View your transfer and house updates →</a>
+        </div>
+      ) : result ? (
         <>
           <div className="notice-confirmation" role="status">
             <p className="eyebrow">NOTICE SAVED</p>
-            <h3>Your room is now in House Dibs.</h3>
+            <h3>Your notice is saved.</h3>
             <p>
-              Your housemates have a 48-hour priority window, ending{" "}
-              {new Date(result.cascade.dibsExpiresAt).toLocaleString("en-GB")}.
+              Check the Member Hub for your room’s current priority window or
+              attribution.
             </p>
             <a href="/member">View the updated house blueprint →</a>
           </div>
@@ -135,7 +152,20 @@ export function NoticeForm({ memberId }: Readonly<{ memberId: string }>) {
             </div>
             <div className="notice-match-grid">
               {result.matches.map((match, index) => (
-                <MatchCard key={match.roomId} match={match} index={index} />
+                <MatchCard
+                  key={match.roomId}
+                  match={match}
+                  index={index}
+                  memberId={memberId}
+                  eligibility={transfer.data?.eligibility}
+                  disabled={
+                    !transfer.data || Boolean(transfer.data.signedLease)
+                  }
+                  onComplete={async () => {
+                    await transfer.reload();
+                    setRetry((value) => value + 1);
+                  }}
+                />
               ))}
             </div>
           </div>
@@ -145,8 +175,8 @@ export function NoticeForm({ memberId }: Readonly<{ memberId: string }>) {
           <h3>You’ve already given notice.</h3>
           <p>
             Your departure date is{" "}
-            {context.existingNotice.moveoutDate.slice(0, 10)}. See the House
-            Dibs status in your blueprint.
+            {context.existingNotice.moveoutDate.slice(0, 10)}. Check your room’s
+            current attribution in the Member Hub.
           </p>
           <a href="/member">View house blueprint →</a>
         </div>

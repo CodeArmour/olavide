@@ -1,9 +1,11 @@
 "use client";
 
+import { REVIEW_PERSONAS } from "@/lib/hero-personas";
 import { usePersona } from "@/lib/persona-context";
 
 export function PersonaSwitcher() {
-  const { personas, selectedPersonaId, setSelectedPersonaId, isLoading } = usePersona();
+  const { personas, selectedPersonaId, setSelectedPersonaId, isLoading } =
+    usePersona();
 
   return (
     <label className="persona-switcher">
@@ -14,13 +16,24 @@ export function PersonaSwitcher() {
         onChange={(event) => setSelectedPersonaId(event.target.value)}
         disabled={isLoading}
       >
-        {personas.map((persona) => (
-          <option key={persona.id} value={persona.id}>
-            {persona.label} · {persona.subtitle}
-          </option>
-        ))}
+        <optgroup label="Golden path">
+          {personas.map((persona) => (
+            <option key={persona.id} value={persona.id}>
+              {persona.label} · {persona.subtitle}
+            </option>
+          ))}
+        </optgroup>
+        <optgroup label="Transfer guardrail examples">
+          {REVIEW_PERSONAS.map((persona) => (
+            <option key={persona.id} value={persona.id}>
+              {persona.label} · {persona.subtitle}
+            </option>
+          ))}
+        </optgroup>
       </select>
-      <span className="persona-switcher__chevron" aria-hidden="true">↓</span>
+      <span className="persona-switcher__chevron" aria-hidden="true">
+        ↓
+      </span>
     </label>
   );
 }

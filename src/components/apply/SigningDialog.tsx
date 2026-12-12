@@ -9,12 +9,14 @@ export function SigningDialog({
   match,
   onClose,
   onRefresh,
+  onRestoreFocus,
 }: Readonly<{
   memberId: string;
   contact: { firstName: string; lastName: string; email: string };
   match: RetentionMatch;
   onClose: () => void;
   onRefresh: () => void;
+  onRestoreFocus: (useFallback: boolean) => void;
 }>) {
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -35,9 +37,16 @@ export function SigningDialog({
   useEffect(() => {
     heading.current?.focus();
   }, [step, taken, signed]);
-  function finish() {
+  function close(refresh = false) {
+    dialog.current?.close();
     onClose();
-    onRefresh();
+    if (refresh) onRefresh();
+    // Unmounting a modal loses native focus restoration. Refresh also removes
+    // room triggers, so completed signing returns to the stable page heading.
+    requestAnimationFrame(() => onRestoreFocus(refresh));
+  }
+  function finish() {
+    close(true);
   }
   const money = (value: number) =>
     new Intl.NumberFormat("en-GB", {
@@ -91,7 +100,7 @@ export function SigningDialog({
         event.preventDefault();
         if (!busy) {
           if (taken || signed) finish();
-          else onClose();
+          else close();
         }
       }}
     >
@@ -115,7 +124,7 @@ export function SigningDialog({
           className="ops-action-button"
           disabled={busy}
           aria-label="Close signing dialog"
-          onClick={() => (taken || signed ? finish() : onClose())}
+          onClick={() => (taken || signed ? finish() : close())}
         >
           ×
         </button>

@@ -41,4 +41,37 @@ export const HERO_PERSONAS = [
   },
 ] as const;
 
-export type HeroPersona = (typeof HERO_PERSONAS)[number];
+export const REVIEW_PERSONAS = [
+  {
+    id: "review-cleanliness",
+    kind: "member",
+    label: "Conduct example 01",
+    subtitle: "Unresolved cleanliness write-up",
+    memberId: "usr_00003",
+    cityId: "cty_bru",
+    houseId: "hse_001",
+    roomId: "rom_0001",
+  },
+  {
+    id: "review-house-rules",
+    kind: "member",
+    label: "Conduct example 02",
+    subtitle: "Unresolved house-rules write-up",
+    memberId: "usr_00006",
+    cityId: "cty_bru",
+    houseId: "hse_001",
+    roomId: "rom_0002",
+  },
+  {
+    id: "review-cooldown",
+    kind: "member",
+    label: "Cooldown example",
+    subtitle: "Synthetic switch 30 days ago",
+    memberId: "usr_00010",
+    cityId: "cty_bru",
+    houseId: "hse_001",
+    roomId: "rom_0003",
+  },
+] as const;
+export const DEMO_PERSONAS = [...HERO_PERSONAS, ...REVIEW_PERSONAS] as const;
+export type HeroPersona = (typeof DEMO_PERSONAS)[number];

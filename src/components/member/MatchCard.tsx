@@ -1,9 +1,22 @@
 import React from "react";
+import { ExpressTransferButton } from "./ExpressTransferButton";
+import type { TransferEligibility } from "@/lib/eligibility";
 import type { RetentionMatch } from "../../lib/notices";
 export function MatchCard({
   match,
   index,
-}: Readonly<{ match: RetentionMatch; index: number }>) {
+  memberId,
+  eligibility,
+  disabled,
+  onComplete,
+}: Readonly<{
+  match: RetentionMatch;
+  index: number;
+  memberId?: string;
+  eligibility?: TransferEligibility;
+  disabled?: boolean;
+  onComplete?: () => Promise<void>;
+}>) {
   return (
     <article className="notice-match">
       <header>
@@ -50,6 +63,15 @@ export function MatchCard({
         <strong>Matching city clubs:</strong>{" "}
         {match.matchingClubs.join(", ") || "Explore city clubs"}
       </p>
+      {memberId && onComplete && (
+        <ExpressTransferButton
+          memberId={memberId}
+          roomId={match.roomId}
+          eligibility={eligibility}
+          disabled={disabled}
+          onComplete={onComplete}
+        />
+      )}
     </article>
   );
 }

@@ -2,10 +2,18 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePersona } from "@/lib/persona-context";
+import { ExpressTransferButton } from "@/components/member/ExpressTransferButton";
+import {
+  TransferEligibilityPanel,
+  useMemberTransferState,
+} from "@/components/member/TransferEligibilityPanel";
 import type { MarketRoom } from "@/lib/market";
 
 export default function MarketPage() {
   const { selectedPersona } = usePersona();
+  const transfer = useMemberTransferState(
+    selectedPersona.kind === "member" ? selectedPersona.memberId : null,
+  );
   const [cityId, setCityId] = useState("");
   const [rooms, setRooms] = useState<MarketRoom[]>([]);
   const [cities, setCities] = useState<{ id: string; name: string | null }[]>(
@@ -49,6 +57,9 @@ export default function MarketPage() {
           </p>
         </div>
       </header>
+      {selectedPersona.kind === "member" && (
+        <TransferEligibilityPanel data={transfer.data} error={transfer.error} />
+      )}
       <div className="market-toolbar">
         <label>
           City
@@ -80,7 +91,10 @@ export default function MarketPage() {
       {!loading && !error && (
         <div className="notice-match-grid">
           {rooms.map((room) => (
-            <article className="notice-match" key={room.roomId}>
+            <article
+              className="notice-match"
+              key={`${selectedPersona.id}-${room.roomId}`}
+            >
               <p className="eyebrow">LIVE MARKET · {room.cityName}</p>
               <h2>{room.houseName}</h2>
               <p>Room #{room.number}</p>
@@ -101,16 +115,23 @@ export default function MarketPage() {
                 <Link className="ops-action-button" href="/apply">
                   View in your matched pool
                 </Link>
+              ) : selectedPersona.kind === "member" ? (
+                <ExpressTransferButton
+                  memberId={selectedPersona.memberId}
+                  roomId={room.roomId}
+                  eligibility={transfer.data?.eligibility}
+                  disabled={
+                    !transfer.data || Boolean(transfer.data.signedLease)
+                  }
+                  onComplete={async () => {
+                    await transfer.reload();
+                    setRefresh((n) => n + 1);
+                  }}
+                />
               ) : (
-                <>
-                  <button className="ops-action-button" disabled>
-                    Express transfer · coming next
-                  </button>
-                  <p>
-                    Transfer confirmation will be available after the review
-                    workflow is enabled.
-                  </p>
-                </>
+                <p>
+                  Choose a current resident or newcomer persona to continue.
+                </p>
               )}
             </article>
           ))}

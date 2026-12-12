@@ -1,7 +1,11 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
+import {
+  TransferEligibilityPanel,
+  type MemberTransferState,
+} from "./TransferEligibilityPanel";
 import { ExpressTransferButton } from "./ExpressTransferButton";
-type Dashboard = {
+type Dashboard = MemberTransferState & {
   opportunities: Array<{
     id: string;
     roomId: string;
@@ -69,6 +73,7 @@ export function HouseDibsBanner({
         </button>
       </header>
       {error && <p role="alert">{error}</p>}
+      {data && <TransferEligibilityPanel data={data} />}
       {!data && !error && (
         <p role="status">Loading your housemate opportunities…</p>
       )}
@@ -106,6 +111,7 @@ export function HouseDibsBanner({
             </div>
             {o.canClaim && minutes > 0 && (
               <ExpressTransferButton
+                eligibility={data?.eligibility}
                 memberId={memberId}
                 roomId={o.roomId}
                 onComplete={async () => {

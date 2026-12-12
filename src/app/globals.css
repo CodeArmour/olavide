@@ -414,3 +414,24 @@ button.blueprint-room:hover, button.blueprint-room:focus-visible { border-color:
   font-family: var(--font-mono);
 }
 @media (max-width: 767px) { .notification-inbox { position: fixed; top: 68px; right: 16px; } .market-toolbar > * { width: 100%; } }
+
+/* Guardrail state and review evidence follow the portal's flat, square grid. */
+.transfer-status {border:1px solid var(--portal-border);background:var(--portal-cream);padding:20px;margin-block:16px;}
+.transfer-status h2 {font-size:18px;}
+.transfer-status article {border-top:1px solid var(--portal-border);padding-block:12px;}
+.transfer-actions {display:flex;flex-wrap:wrap;gap:12px;margin-top:16px;}
+.dibs-claim label,.review-dialog label {display:grid;gap:8px;margin-block:12px;}
+.dibs-claim input,.review-dialog textarea {min-height:44px;width:100%;border:1px solid #000;padding:12px;font:inherit;}
+.review-queue {display:grid;gap:16px;}
+.review-row {padding:20px;border:1px solid var(--portal-border);min-width:0;}
+.review-row__heading {display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+.review-row h2 {font-size:18px;}
+.review-row dl {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+.review-row dt {font-family:var(--font-mono);font-size:12px;}
+.review-row dd {margin:4px 0;overflow-wrap:anywhere;}
+.review-evidence {padding:12px;background:var(--portal-linen);margin-block:12px;}
+.review-dialog {width:min(560px,calc(100% - 32px));max-height:calc(100dvh - 32px);overflow:auto;border:1px solid #000;padding:24px;box-shadow:0 24px 64px -20px rgb(0 0 0 / 40%);}
+.review-dialog::backdrop {background:rgb(0 0 0 / 40%);}
+@media(max-width:767px) {.review-row dl {grid-template-columns:1fr;}.review-dialog {padding:16px;}.transfer-actions button {flex:1;}}
+
+.dibs-claim input:focus-visible,.review-dialog textarea:focus-visible {outline:2px solid #000;outline-offset:3px;}
