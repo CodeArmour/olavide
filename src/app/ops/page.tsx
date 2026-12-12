@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 
 import { KpiStrip } from "@/components/ops/KpiStrip";
 import {
@@ -9,6 +10,7 @@ import {
 } from "@/components/ops/VacancyFilters";
 import { VacancyTable } from "@/components/ops/VacancyTable";
 import type { OpsOverview, OpsRoomRow } from "@/lib/ops-queries";
+import { usePersona } from "@/lib/persona-context";
 
 type CityOption = { id: string; name: string | null };
 type HouseOption = { id: string; cityId: string | null; name: string | null };
@@ -46,6 +48,25 @@ function ErrorPanel({ onRetry }: Readonly<{ onRetry: () => void }>) {
 }
 
 export default function OpsPage() {
+  const { selectedPersona, isLoading } = usePersona();
+  const router = useRouter();
+  const destination = selectedPersona.kind === "newcomer" ? "/apply" : "/member";
+
+  useEffect(() => {
+    if (!isLoading && selectedPersona.kind !== "ops") {
+      router.replace(destination);
+    }
+  }, [destination, isLoading, router, selectedPersona.kind]);
+
+  // Restore the saved demo persona before mounting any portfolio queries.
+  // Switching away from Ops unmounts its workspace immediately, even at /ops.
+  if (isLoading || selectedPersona.kind !== "ops") {
+    return <p role="status">Opening your workspace…</p>;
+  }
+  return <OpsWorkspace />;
+}
+
+function OpsWorkspace() {
   const [overview, setOverview] = useState<OpsOverview | null>(null);
   const [rooms, setRooms] = useState<OpsRoomRow[]>([]);
   const [cities, setCities] = useState<CityOption[]>([]);
