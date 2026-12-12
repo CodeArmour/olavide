@@ -32,3 +32,8 @@ This slice adds newcomer signing. Existing-member transfer reviews remain Task 1
 `POST /api/newcomers/sign` accepts `{ memberId, roomId, applicationId, proposalId?, employment, idDocumentNumber, acceptedTerms }`. Employment is `employed`, `self_employed`, `student`, or `other`; the simulation code matches `SIMULATED-[A-Z0-9]{4,16}`; terms must be `true`. Success is 201, room-taken conflict is 409, invalid input is 400, and missing member/room is 404. The simulation code is discarded.
 
 No migrations or table changes. Reset Demo restores existing application status and member employment, removes demo leases and attribution/proposal/notification rows, and reseeds preferences. Revert this task's commit to roll back the feature.
+
+## Browser evidence
+
+Verified with two saved synthetic applicants: first signing succeeded; stale second signing showed Room was just claimed; return refreshed the pool and removed Room 25; reload preserved the winner confirmation. Screenshots: [review](screenshots/task-10/desktop.png), [conflict](screenshots/task-10/room-taken.png). Mobile viewport measurement was inconclusive and remains a manual check.
+
