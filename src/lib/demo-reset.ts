@@ -11,7 +11,8 @@ const DEMO_PREFERENCES = [
     desiredAtmosphere: "creative",
     interests: ["Art", "Design", "Architecture"] as Prisma.InputJsonValue,
     workplaceAddress: "Station F, Paris",
-    freeTextVibe: "I want a calm, creative home base while I relocate for work.",
+    freeTextVibe:
+      "I want a calm, creative home base while I relocate for work.",
     preferredBathroom: "private",
     wantsBalcony: true,
   },
@@ -35,7 +36,8 @@ const DEMO_PREFERENCES = [
     desiredAtmosphere: "warm",
     interests: ["Climbing", "Art", "Cooking"] as Prisma.InputJsonValue,
     workplaceAddress: "Paseo de la Castellana, Madrid",
-    freeTextVibe: "Looking for a warm, creative Madrid house with people who cook together.",
+    freeTextVibe:
+      "Looking for a warm, creative Madrid house with people who cook together.",
     preferredBathroom: "private",
     wantsBalcony: true,
   },
@@ -48,7 +50,8 @@ const DEMO_WRITEUPS = [
     houseId: "hse_001",
     category: "cleanliness",
     severity: "warning",
-    summary: "Repeated reports that shared kitchen surfaces were left unclean after late-night cooking.",
+    summary:
+      "Repeated reports that shared kitchen surfaces were left unclean after late-night cooking.",
     reportedAt: new Date("2026-12-01T10:00:00.000Z"),
     resolved: false,
   },
@@ -58,7 +61,8 @@ const DEMO_WRITEUPS = [
     houseId: "hse_001",
     category: "house_rules",
     severity: "serious",
-    summary: "Housemates reported missing shared kitchen items after a move between common areas.",
+    summary:
+      "Housemates reported missing shared kitchen items after a move between common areas.",
     reportedAt: new Date("2026-12-02T10:00:00.000Z"),
     resolved: false,
   },
@@ -105,23 +109,31 @@ async function restoreBaselinePatches(tx: DemoTransaction) {
       continue;
     }
 
-    if (patch.tableName === "leases" && patch.field === "status") {
+    if (
+      patch.tableName === "leases" &&
+      (patch.field === "status" || patch.field === "endType")
+    ) {
       await tx.lease.update({
         where: { id: patch.recordId },
-        data: { status: value },
+        data: { [patch.field]: value },
       });
       continue;
     }
 
-    if (patch.tableName === "leases" && patch.field === "moveoutDate") {
+    if (
+      patch.tableName === "leases" &&
+      (patch.field === "moveoutDate" || patch.field === "endDate")
+    ) {
       await tx.lease.update({
         where: { id: patch.recordId },
-        data: { moveoutDate: value ? new Date(value) : null },
+        data: { [patch.field]: value ? new Date(value) : null },
       });
       continue;
     }
 
-    throw new Error(`Unsupported demo baseline patch: ${patch.tableName}.${patch.field}`);
+    throw new Error(
+      `Unsupported demo baseline patch: ${patch.tableName}.${patch.field}`,
+    );
   }
 
   return patches.length;
@@ -184,11 +196,14 @@ export async function resetDemo(client = prisma) {
 
     await tx.demoBaselinePatch.deleteMany();
 
-    const [deletedLeases, deletedApplications, deletedMembers] = await Promise.all([
-      tx.lease.deleteMany({ where: { id: { startsWith: "les_demo_" } } }),
-      tx.application.deleteMany({ where: { id: { startsWith: "app_demo_" } } }),
-      tx.member.deleteMany({ where: { id: { startsWith: "usr_demo_" } } }),
-    ]);
+    const [deletedLeases, deletedApplications, deletedMembers] =
+      await Promise.all([
+        tx.lease.deleteMany({ where: { id: { startsWith: "les_demo_" } } }),
+        tx.application.deleteMany({
+          where: { id: { startsWith: "app_demo_" } },
+        }),
+        tx.member.deleteMany({ where: { id: { startsWith: "usr_demo_" } } }),
+      ]);
 
     await seedPreferences(tx);
     await seedWriteups(tx);

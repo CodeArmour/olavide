@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { HouseBlueprint } from "@/components/blueprint/HouseBlueprint";
+import { HouseDibsBanner } from "@/components/member/HouseDibsBanner";
 import { usePersona } from "@/lib/persona-context";
 import type { HouseBlueprint as HouseBlueprintData } from "@/lib/blueprint";
 
@@ -47,6 +48,7 @@ export default function MemberPage() {
       </header>
 
       {selectedPersona.kind === "member" && <a className="notice-entry" href="/notice"><span>Planning a move? Explore your next chapter.</span><strong>Give notice →</strong></a>}
+      {selectedPersona.kind === "member" && <HouseDibsBanner key={selectedPersona.id} memberId={selectedPersona.memberId} onSwap={loadBlueprint} />}
 
       {!selectedPersona.houseId || !selectedPersona.memberId ? (
         <div className="member-state" role="status">
