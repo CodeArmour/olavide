@@ -16,7 +16,7 @@ export function PriorityClaimDialog({ room, memberId, onClose, onComplete }: Rea
   const heading = useRef<HTMLHeadingElement>(null);
   const [working, setWorking] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const isClaimed = Boolean(room.viewerClaim);
+  const isClaimed = room.viewerClaim === "watching" || room.viewerClaim === "notified";
 
   useEffect(() => {
     const node = dialog.current;

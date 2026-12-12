@@ -4,6 +4,7 @@ import { createElement } from "react";
 
 import type { HouseBlueprint } from "../../src/lib/blueprint";
 import { HouseBlueprint as HouseBlueprintView } from "../../src/components/blueprint/HouseBlueprint";
+import { RoomTile } from "../../src/components/blueprint/RoomTile";
 
 const blueprint: HouseBlueprint = {
   house: { id: "hse_022", name: "Olavide 12", district: "Chamberí", cityId: "cty_mad" },
@@ -37,6 +38,12 @@ const blueprint: HouseBlueprint = {
 };
 
 describe("priority claim member blueprint", () => {
+  it("keeps cancellation accessible for a notified watcher after House Dibs opens", () => {
+    const room = { ...blueprint.floors[0].rooms[0], status: "house_dibs" as const, viewerClaim: "notified" as const, viewerClaimPosition: 1 };
+    const markup = renderToStaticMarkup(createElement(RoomTile, { room, onSelect: () => undefined }));
+    expect(markup).toContain("<button");
+    expect(markup).toContain("Cancel priority claim");
+  });
   it("renders floor context, queue actions, and privacy-safe occupied rooms", () => {
     const markup = renderToStaticMarkup(createElement(HouseBlueprintView, { blueprint }));
 

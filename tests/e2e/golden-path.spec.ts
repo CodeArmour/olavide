@@ -16,7 +16,7 @@ test("Ines → Chiara → Emma completes from the UI with exactly two Olavide at
   page,
 }) => {
   await page.goto("/ops");
-  await expect(page.getByText("€0", { exact: true })).toBeVisible();
+  await expect(page.getByText("No attributions", { exact: true })).toBeVisible();
   await selectPersona(page, "chiara");
   await page.getByRole("link", { name: "Member Hub", exact: true }).click();
   await page

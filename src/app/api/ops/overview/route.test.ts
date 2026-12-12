@@ -12,7 +12,7 @@ describe("GET /api/ops/overview", () => {
       emptyRoomsNow: 13,
       expiringWithin90WithoutReplacement: 95,
       pendingHumanReviews: 0,
-      estimatedMonthlyVacancySaved: 0,
+      estimatedMonthlyVacancySavedByCurrency: {},
       averageHistoricalTurnaroundDays: 16,
       activeCascadesByStage: { house_dibs: 0, live_market: 0, attributed: 0 },
     });

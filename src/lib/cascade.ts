@@ -247,7 +247,7 @@ export async function priorityMembers(
       status: { in: ["watching", "notified"] },
       memberId: { in: ids },
     },
-    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+    orderBy: { queueOrder: "asc" },
   });
   return { ids, claims };
 }

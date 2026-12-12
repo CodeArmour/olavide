@@ -12,6 +12,7 @@ export default function MemberPage() {
   const [blueprint, setBlueprint] = useState<HouseBlueprintData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const [claimsRevision, setClaimsRevision] = useState(0);
 
   const loadBlueprint = useCallback(async () => {
     if (!selectedPersona.houseId || !selectedPersona.memberId) {
@@ -48,7 +49,7 @@ export default function MemberPage() {
       </header>
 
       {selectedPersona.kind === "member" && <a className="notice-entry" href="/notice"><span>Planning a move? Explore your next chapter.</span><strong>Give notice →</strong></a>}
-      {selectedPersona.kind === "member" && <HouseDibsBanner key={selectedPersona.id} memberId={selectedPersona.memberId} onSwap={loadBlueprint} />}
+      {selectedPersona.kind === "member" && <HouseDibsBanner key={`${selectedPersona.id}-${claimsRevision}`} memberId={selectedPersona.memberId} onSwap={loadBlueprint} />}
 
       {!selectedPersona.houseId || !selectedPersona.memberId ? (
         <div className="member-state" role="status">
@@ -66,7 +67,11 @@ export default function MemberPage() {
           <button className="ops-action-button" type="button" onClick={() => void loadBlueprint()}>Retry blueprint</button>
         </div>
       ) : blueprint ? (
-        <HouseBlueprint blueprint={blueprint} memberId={selectedPersona.memberId} onChanged={loadBlueprint} />
+        <HouseBlueprint blueprint={blueprint} memberId={selectedPersona.memberId} onChanged={async () => {
+          await loadBlueprint();
+          setClaimsRevision(value => value + 1);
+          window.dispatchEvent(new Event("notifications-changed"));
+        }} />
       ) : null}
     </section>
   );

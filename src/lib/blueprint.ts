@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { Prisma, PrismaClient } from "@prisma/client";
 
 import { prisma } from "./prisma";
+import { lockTargetRoom, notifyHouseDibs } from "./cascade";
 
 export type BlueprintRoomStatus =
   | "occupied"
@@ -89,7 +90,7 @@ export class BlueprintError extends Error {
 type ReadClient = Pick<PrismaClient, "house" | "room" | "lease" | "member" | "roomCascade" | "roomPriorityClaim" | "club" | "clubMember">;
 type MutationClient = PrismaClient;
 
-const ACTIVE_CLAIM_STATUSES = ["watching", "notified", "claimed"];
+const ACTIVE_CLAIM_STATUSES = ["watching", "notified"];
 
 function dateValue(value: Date | null) {
   return value ? value.toISOString().slice(0, 10) : null;
@@ -156,7 +157,7 @@ export async function queryHouseBlueprint(houseId: string, viewerMemberId?: stri
     }),
     client.roomPriorityClaim.findMany({
       where: { houseId, status: { in: ACTIVE_CLAIM_STATUSES } },
-      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+      orderBy: { queueOrder: "asc" },
       select: { id: true, roomId: true, memberId: true, status: true, createdAt: true },
     }),
     client.club.findMany({
@@ -274,7 +275,7 @@ export async function queryHouseBlueprint(houseId: string, viewerMemberId?: stri
 async function activeClaimsForRoom(tx: Prisma.TransactionClient, roomId: string) {
   return tx.roomPriorityClaim.findMany({
     where: { roomId, status: { in: ACTIVE_CLAIM_STATUSES } },
-    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+    orderBy: { queueOrder: "asc" },
     select: { id: true, roomId: true, memberId: true, status: true, createdAt: true },
   });
 }
@@ -296,6 +297,10 @@ async function assertSameHouseResident(tx: Prisma.TransactionClient, memberId: s
 
 export async function joinPriorityClaim(memberId: string, roomId: string, client: MutationClient = prisma): Promise<PriorityClaimResult> {
   return client.$transaction(async (tx) => {
+    // Share signing's lock order. Concurrent retries must observe the claim
+    // committed by the previous room-lock holder before checking duplicates.
+    await tx.$queryRaw`SELECT id FROM members WHERE id = ${memberId} FOR UPDATE`;
+    await lockTargetRoom(tx, roomId);
     await assertSameHouseResident(tx, memberId, roomId);
     const claims = await activeClaimsForRoom(tx, roomId);
     const existing = claims.find((claim) => claim.memberId === memberId);
@@ -315,20 +320,37 @@ export async function joinPriorityClaim(memberId: string, roomId: string, client
       data: { id, roomId, houseId: (await tx.room.findUniqueOrThrow({ where: { id: roomId }, select: { houseId: true } })).houseId as string, memberId, status: "watching" },
       select: { id: true, roomId: true, memberId: true, status: true, createdAt: true },
     });
-    const nextClaims = [...claims, claim].sort((left, right) => left.createdAt.getTime() - right.createdAt.getTime() || left.id.localeCompare(right.id));
+    // The database sequence is increasing even when timestamps are identical.
+    const nextClaims = [...claims, claim];
     return { action: "joined", claimId: claim.id, roomId, memberId, status: "watching", position: claimPosition(nextClaims, claim.id) };
-  });
+  }, { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted });
 }
 
 export async function cancelPriorityClaim(memberId: string, roomId: string, client: MutationClient = prisma): Promise<PriorityClaimResult> {
   return client.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM members WHERE id = ${memberId} FOR UPDATE`;
+    await lockTargetRoom(tx, roomId);
     const existing = await tx.roomPriorityClaim.findFirst({
       where: { memberId, roomId, status: { in: ACTIVE_CLAIM_STATUSES } },
-      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+      orderBy: { queueOrder: "asc" },
       select: { id: true },
     });
     if (!existing) throw new BlueprintError("CLAIM_NOT_FOUND", "No active priority claim exists for this room.");
-    await tx.roomPriorityClaim.update({ where: { id: existing.id }, data: { status: "cancelled" } });
+    // Also clear duplicates left by older versions of the join endpoint.
+    await tx.roomPriorityClaim.updateMany({
+      where: { memberId, roomId, status: { in: ACTIVE_CLAIM_STATUSES } },
+      data: { status: "cancelled" },
+    });
+    const cascade = await tx.roomCascade.findFirst({
+      where: { roomId },
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    });
+    if (cascade?.stage === "house_dibs" && cascade.dibsExpiresAt && +cascade.dibsExpiresAt > Date.now()) {
+      const source = cascade.sourceLeaseId
+        ? await tx.lease.findUnique({ where: { id: cascade.sourceLeaseId } })
+        : null;
+      await notifyHouseDibs(tx, cascade, source?.memberId ?? null);
+    }
     return { action: "cancelled", claimId: existing.id, roomId, memberId, status: "cancelled", position: null };
-  });
+  }, { isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted });
 }

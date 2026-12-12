@@ -20,7 +20,7 @@ export type OpsOverview = {
   emptyRoomsNow: number;
   expiringWithin90WithoutReplacement: number;
   pendingHumanReviews: number;
-  estimatedMonthlyVacancySaved: number;
+  estimatedMonthlyVacancySavedByCurrency: Record<string, number>;
   averageHistoricalTurnaroundDays: number;
   activeCascadesByStage: Record<
     "house_dibs" | "live_market" | "attributed",
@@ -37,6 +37,7 @@ export type OpsRoomRow = {
   rent: number | null;
   cityId: string;
   cityName: string;
+  currency: string;
   houseId: string;
   houseName: string;
   district: string | null;
@@ -62,6 +63,7 @@ type RawRoomRow = {
   rent: number | string | null;
   cityId: string;
   cityName: string;
+  currency: string | null;
   houseId: string;
   houseName: string;
   district: string | null;
@@ -133,11 +135,15 @@ export async function queryOpsOverview(
       FROM transfer_requests
       WHERE status COLLATE utf8mb4_0900_ai_ci IN ('pending_review', 'call_scheduled')
     `),
-    client.$queryRaw<Array<{ saved: number | string | null }>>(Prisma.sql`
-      SELECT COALESCE(SUM(r.rent), 0) AS saved
+    client.$queryRaw<Array<{ currency: string | null; saved: number | string | null }>>(Prisma.sql`
+      SELECT c.currency, COALESCE(SUM(r.rent), 0) AS saved
       FROM room_cascades rc
       JOIN rooms r ON r.id = rc.roomId COLLATE utf8mb4_0900_ai_ci
+      JOIN houses h ON h.id = r.houseId
+      JOIN cities c ON c.id = h.cityId
       WHERE rc.stage COLLATE utf8mb4_0900_ai_ci = 'attributed' AND rc.newLeaseId IS NOT NULL
+      GROUP BY c.currency
+      ORDER BY c.currency
     `),
     client.$queryRaw<Array<{ averageDays: number | string | null }>>(Prisma.sql`
       SELECT AVG(gapDays) AS averageDays
@@ -181,7 +187,9 @@ export async function queryOpsOverview(
     emptyRoomsNow: countValue(emptyRows[0]?.count ?? 0),
     expiringWithin90WithoutReplacement: countValue(expiringRows[0]?.count ?? 0),
     pendingHumanReviews: countValue(reviewRows[0]?.count ?? 0),
-    estimatedMonthlyVacancySaved: Number(savedRows[0]?.saved ?? 0),
+    estimatedMonthlyVacancySavedByCurrency: Object.fromEntries(
+      savedRows.map(row => [row.currency ?? "Unknown", Number(row.saved ?? 0)]),
+    ),
     averageHistoricalTurnaroundDays: Number(
       Number(turnaroundRows[0]?.averageDays ?? 0).toFixed(1),
     ),
@@ -249,6 +257,7 @@ export async function queryOpsRooms(
       r.rent,
       c.id AS cityId,
       c.name AS cityName,
+      c.currency,
       h.id AS houseId,
       h.name AS houseName,
       h.district,
@@ -293,6 +302,7 @@ export async function queryOpsRooms(
       rent: row.rent === null ? null : Number(row.rent),
       cityId: row.cityId,
       cityName: row.cityName,
+      currency: row.currency ?? "Unknown",
       houseId: row.houseId,
       houseName: row.houseName,
       district: row.district,

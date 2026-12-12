@@ -102,7 +102,9 @@ async function findMatches(
     interests,
     workplace: workplace ?? undefined,
   };
-  const horizon = Date.parse(input.moveoutDate) + 90 * 86400000;
+  // Express transfers must preserve the published departure date. Filter
+  // before ranking so the three offers can actually be signed.
+  const latestMovein = Date.parse(input.moveoutDate);
   return rooms
     .flatMap((room) => {
       const house = houses.find((h) => h.id === room.houseId)!;
@@ -125,8 +127,8 @@ async function findMatches(
         (l) => l.roomId === room.id && l.status === "active",
       );
       const available = cascade?.availableFrom ?? room.availabilityDate;
-      if (occupied && (!available || available.getTime() > horizon)) return [];
-      if (available && available.getTime() > horizon) return [];
+      if (occupied && !available) return [];
+      if (available && available.getTime() > latestMovein) return [];
       const availableFrom = (available ?? new Date())
         .toISOString()
         .slice(0, 10);

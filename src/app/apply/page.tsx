@@ -64,6 +64,7 @@ function Workspace({
           throw new Error(data.error);
         }
         setPool(data);
+        setShowPool(true);
         setFormKey((k) => k + 1);
         setError("");
       })

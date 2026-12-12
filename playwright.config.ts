@@ -18,6 +18,7 @@ export default defineConfig({
     "accessibility.spec.ts",
     "overview-access.spec.ts",
     "transfer-review-access.spec.ts",
+    "saved-pool-access.spec.ts",
   ],
   workers: 1,
   fullyParallel: false,

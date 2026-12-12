@@ -14,6 +14,13 @@ const callSlot = () =>
 describe("transfer review transactions", () => {
   beforeEach(() => resetDemo());
   afterEach(() => resetDemo());
+  it("only offers retention rooms that are available by the published departure", async () => {
+    const notice = await submitNotice({ memberId: "usr_01598", leaseId: "les_01598", reason: "moving_city", targetCityId: "cty_par", moveoutDate: "2027-01-10" });
+    expect(notice.matches.length).toBeGreaterThan(0);
+    expect(notice.matches.every(match => match.availableFrom <= "2027-01-10")).toBe(true);
+    const result = await expressTransfer({ memberId: "usr_01598", roomId: notice.matches[0].roomId });
+    expect(result.lease?.startDate?.toISOString().slice(0, 10)).toBe("2027-01-10");
+  });
   it("rejects a destination after the committed departure without changing the replacement or either room", async () => {
     const notice = await submitNotice({ memberId: "usr_01598", leaseId: "les_01598", reason: "moving_city", targetCityId: "cty_par", moveoutDate: "2027-01-10" });
     await claimHouseDibs("usr_01553", "rom_0490");

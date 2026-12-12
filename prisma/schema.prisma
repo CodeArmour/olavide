@@ -169,6 +169,7 @@ model EventAttendee {
 
 model RoomPriorityClaim {
   id         String    @id @db.VarChar(32)
+  queueOrder Int       @unique @default(autoincrement())
   roomId     String    @db.VarChar(16)
   houseId    String    @db.VarChar(16)
   memberId   String    @db.VarChar(16)

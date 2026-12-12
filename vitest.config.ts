@@ -11,6 +11,7 @@ export default defineConfig({
       "tests/e2e/accessibility.spec.ts",
       "tests/e2e/overview-access.spec.ts",
       "tests/e2e/transfer-review-access.spec.ts",
+      "tests/e2e/saved-pool-access.spec.ts",
     ],
     environment: "node",
     // Integration files share the seeded MySQL database and Reset Demo clears

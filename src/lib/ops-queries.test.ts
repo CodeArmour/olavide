@@ -57,4 +57,28 @@ describe("operations queries", () => {
       priorityClaimCount: expect.any(Number),
     });
   });
+
+  it("keeps protected rent and room currencies separate across cities", async () => {
+    const before = await queryOpsOverview();
+    const additions: Record<string, number> = {};
+    const ids: string[] = [];
+    try {
+      for (const [cityId, currency] of [["cty_mad", "EUR"], ["cty_lon", "GBP"], ["cty_nyc", "USD"]]) {
+        const row = (await queryOpsRooms(prisma, { cityId }))[0];
+        expect(row.currency).toBe(currency);
+        additions[currency] = row.rent!;
+        const id = `cascade_demo_fx_${currency}`;
+        ids.push(id);
+        await prisma.roomCascade.create({ data: {
+          id, roomId: row.roomId, houseId: row.houseId, stage: "attributed", newLeaseId: "les_demo_fx",
+        } });
+      }
+      const after = await queryOpsOverview();
+      for (const [currency, amount] of Object.entries(additions)) {
+        expect(after.estimatedMonthlyVacancySavedByCurrency[currency]).toBe((before.estimatedMonthlyVacancySavedByCurrency[currency] ?? 0) + amount);
+      }
+    } finally {
+      await prisma.roomCascade.deleteMany({ where: { id: { in: ids } } });
+    }
+  });
 });

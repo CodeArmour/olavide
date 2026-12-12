@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import React, { useState } from "react";
 import { CandidatePanel } from "./CandidatePanel";
 import type { OpsRoomRow, VacancyStage } from "@/lib/ops-queries";
 
@@ -10,12 +10,6 @@ const stageLabels: Record<VacancyStage, string> = {
   empty_now: "Empty now",
   expiring: "Expiring",
 };
-
-const currency = new Intl.NumberFormat("en-GB", {
-  style: "currency",
-  currency: "EUR",
-  maximumFractionDigits: 0,
-});
 
 function availabilityLabel(row: OpsRoomRow) {
   if (row.stage === "empty_now") return "Ready now";
@@ -100,7 +94,11 @@ export function VacancyTable({
                   </span>
                 </td>
                 <td className="ops-table__number">
-                  {row.rent === null ? "—" : currency.format(row.rent)}
+                  {row.rent === null ? "—" : row.currency === "Unknown"
+                    ? `${row.rent.toLocaleString("en-GB")} (currency unknown)`
+                    : new Intl.NumberFormat("en-GB", {
+                        style: "currency", currency: row.currency, maximumFractionDigits: 0,
+                      }).format(row.rent)}
                 </td>
                 <td className="ops-table__number">
                   <strong>{row.candidateCount}</strong>

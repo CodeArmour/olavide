@@ -66,6 +66,8 @@ npx prisma db push
 
 `npx prisma db push` creates the **9 additive Cascade tables** (`room_priority_claims`, `room_cascades`, `exit_notices`, `applicant_preferences`, `room_proposals`, `member_writeups`, `transfer_requests`, `notifications`, and `demo_baseline_patches`) while leaving all **11 supplied Cohabs tables** structurally untouched.
 
+**Existing installations upgrading from the timestamp-based priority queue:** stop the app and run `npx prisma db execute --schema prisma/schema.prisma --file prisma/upgrades/priority-queue.sql` once before `npx prisma generate` and `npx prisma db push`. This adds the `queueOrder` sequence and its index together (required by MySQL), preserving existing claims in their previous timestamp/ID order. Skip the upgrade script for a clean database or if `queueOrder` already exists. New claims use insertion order even when their timestamps are identical; historical ties cannot be reconstructed more precisely than the old data.
+
 ### 4. Run the Application
 
 For local development (`http://localhost:3000`):

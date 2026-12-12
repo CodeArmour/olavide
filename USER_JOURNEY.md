@@ -144,7 +144,7 @@ Use the score actually displayed. Do not promise a fixed 92% score or describe m
 
 **Say:** “One departure became a retained member, a housemate move and a newcomer arrival, with operations able to trace the decisions.”
 
-The **Vacancy saved** counter sums monthly room rent for attributed cascades with a new lease. It is an illustrative monthly-rent proxy, not audited savings, realised revenue or a calculation of actual vacancy days avoided. Keep the financial example within one currency; no currency conversion policy is implemented.
+The **Vacancy saved** counter sums monthly room rent for attributed cascades with a new lease, displaying separate totals for each currency. It is an illustrative monthly-rent proxy, not audited savings, realised revenue or a calculation of actual vacancy days avoided. No currency conversion policy is implemented.
 
 ## Optional journey: employees handle exceptions
 

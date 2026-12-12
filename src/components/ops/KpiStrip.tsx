@@ -1,10 +1,5 @@
+import React from "react";
 import type { OpsOverview } from "@/lib/ops-queries";
-
-const euro = new Intl.NumberFormat("en-GB", {
-  style: "currency",
-  currency: "EUR",
-  maximumFractionDigits: 0,
-});
 
 type Metric = {
   label: string;
@@ -32,7 +27,13 @@ export function KpiStrip({ overview }: Readonly<{ overview: OpsOverview }>) {
     },
     {
       label: "Vacancy saved",
-      value: euro.format(overview.estimatedMonthlyVacancySaved),
+      value: Object.entries(overview.estimatedMonthlyVacancySavedByCurrency)
+        .map(([currency, amount]) => currency === "Unknown"
+          ? `${amount.toLocaleString("en-GB")} (currency unknown)`
+          : new Intl.NumberFormat("en-GB", {
+              style: "currency", currency, maximumFractionDigits: 0,
+            }).format(amount))
+        .join(" · ") || "No attributions",
       detail: "Monthly rent protected by attribution",
       emphasis: true,
     },

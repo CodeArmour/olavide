@@ -19,8 +19,9 @@ type RoomTileProps = {
 };
 
 export function RoomTile({ room, onSelect }: Readonly<RoomTileProps>) {
-  const canClaim = room.status === "occupied" && room.currentOccupantMemberId !== null;
-  const claimLabel = room.viewerClaim ? "Cancel priority claim" : "Join Priority Queue";
+  const isWatching = room.viewerClaim === "watching" || room.viewerClaim === "notified";
+  const canClaim = isWatching || (room.status === "occupied" && room.currentOccupantMemberId !== null);
+  const claimLabel = isWatching ? "Cancel priority claim" : "Join Priority Queue";
   const content = (
     <>
       <span className="blueprint-room__topline"><strong>#{room.number ?? "—"}</strong><span>{room.surface ?? "—"} m²</span></span>
