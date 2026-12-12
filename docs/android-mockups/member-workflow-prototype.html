@@ -154,6 +154,7 @@
       popupRoom: 35,
       chiaraSwapped: false,
       emmaSigned: false,
+      inesConfirming: false,
     };
 
     // Synthetic Olavide 12 rooms (hackathon mock dataset): [number, floor, m², rent, bathroom]
@@ -219,11 +220,29 @@
         tab: "you",
         persona: "Ines García",
         role: "Olavide 12 · Room #35",
-        title: "2. Give Notice & Paris Matches",
-        desc: "Ines opens You → My stay → Give notice (Paris · 10 Jan 2027) and sees ranked Cohabs retention matches.",
+        title: "2a. Give Notice form",
+        desc: "Ines opens You → My stay → Give notice, fills in her move to Paris (10 Jan 2027) and submits.",
       },
       {
         id: 4,
+        screen: "matches",
+        tab: "you",
+        persona: "Ines García",
+        role: "Olavide 12 · Room #35",
+        title: "2b. Paris matches & 1-Click Express Transfer",
+        desc: "Her notice is saved and three ranked Paris matches appear. She picks Saint Maur 55 with 1-Click Express Transfer.",
+      },
+      {
+        id: 5,
+        screen: "signed",
+        tab: "you",
+        persona: "Ines García",
+        role: "Olavide 12 · Room #35",
+        title: "2c. Your new lease is signed",
+        desc: "The transfer is confirmed: new lease starts 10 Jan 2027 and a 6-month transfer cooldown is now active.",
+      },
+      {
+        id: 6,
         screen: "transfer",
         tab: "you",
         persona: "Ines García",
@@ -232,7 +251,7 @@
         desc: "Ines's new Paris lease is signed in My stay with deposit carry-over and 6-month cooldown visible.",
       },
       {
-        id: 5,
+        id: 7,
         screen: "dibs",
         tab: "feed",
         persona: "Chiara Dubois",
@@ -241,7 +260,7 @@
         desc: "Chiara receives a House Dibs priority alert in Feed and confirms her instant swap into Room #35.",
       },
       {
-        id: 6,
+        id: 8,
         screen: "emma",
         tab: "community",
         persona: "Emma Dupont",
@@ -250,6 +269,8 @@
         desc: "After Ops promotes Room #18 to Live Market, Emma gets a pushed match card and signs online.",
       },
     ];
+
+    const stepOf = (key) => STEPS.findIndex((s) => s.screen === key);
 
     function smileySvg(size = 24, stroke = "#111111") {
       return `
@@ -549,7 +570,7 @@
                   ${listRow("🧴", "House services")}
                 </div>
                 <div class="border-t border-[#DDD4CA] pt-4 space-y-2">
-                  <button ${i ? `onclick="goToStep(1)"` : ""} class="cohabs-pill-cta cohabs-serif w-full py-3 text-base font-medium flex items-center justify-center gap-2">
+                  <button ${i ? `onclick="goToScreen('blueprint')"` : ""} class="cohabs-pill-cta cohabs-serif w-full py-3 text-base font-medium flex items-center justify-center gap-2">
                     <span class="cohabs-sans text-sm">⇄</span> Switch room
                   </button>
                   <p class="text-center text-[11px] text-[#6B645D]">See every room in Olavide 12 and join a priority queue</p>
@@ -578,54 +599,146 @@
         `;
       }
 
-      if (key === "notice") {
-        return `
+      if (key === "notice" || key === "matches" || key === "signed") {
+        const header = `
           ${statusBar(false)}
           <div class="px-4 py-2 flex items-center justify-between border-b border-[#DDD4CA]">
             <span class="text-lg leading-none">←</span>
             <span class="text-xs font-semibold">My stay · Give notice</span>
             <span class="w-4"></span>
-          </div>
-          <div class="screen-scroll flex-1 px-4 pt-3 pb-4 space-y-3">
+          </div>`;
+        const intro = `
             <div>
-              <p class="text-[10px] font-semibold uppercase tracking-wider text-[#6B645D]">Your next chapter</p>
+              <p class="text-[10px] font-semibold uppercase tracking-wider text-[#6B645D]">Give notice · Your next chapter</p>
               <h2 class="cohabs-serif text-[23px] leading-tight mt-0.5">A move can still feel like home.</h2>
-            </div>
-
-            <div class="bg-white border border-[#DDD4CA] p-3 text-[11px] space-y-1">
-              <div class="flex justify-between">
-                <span class="text-[#6B645D]">Leaving</span>
-                <span class="font-medium">Olavide 12 #35 · 10 Jan 2027</span>
+              <p class="text-[11px] text-[#5A544E] mt-1 leading-snug">Tell us what’s changing. We’ll open your room to housemates for 48 hours and find homes that fit your next chapter.</p>
+            </div>`;
+        const field = (label, value, suffix = "") => `
+            <div>
+              <p class="text-[11px] font-semibold mb-1">${label}</p>
+              <div class="bg-white border border-[#DDD4CA] rounded-lg px-3 py-1.5 text-xs flex items-center justify-between">
+                <span>${value}</span>${suffix ? `<span class="text-[#6B645D]">${suffix}</span>` : ""}
               </div>
-              <div class="flex justify-between">
-                <span class="text-[#6B645D]">Relocating to</span>
-                <span class="font-medium">Paris · Near Station F</span>
+            </div>`;
+
+        if (key === "notice") {
+          return `
+            ${header}
+            <div class="screen-scroll flex-1 px-4 pt-3 pb-4 space-y-2.5">
+              ${intro}
+              <div class="bg-[#BEE3CE]/60 border border-[#111111] rounded-xl p-3">
+                <p class="text-[10px] font-semibold uppercase tracking-wider">Express transfer eligibility</p>
+                <p class="cohabs-serif text-base leading-tight mt-0.5">1-Click Express Transfer ready</p>
+                <p class="text-[11px] text-[#2F3B34] mt-0.5">Your profile and deposit carry over when you confirm a new home.</p>
               </div>
+              <div class="flex items-center justify-between text-[11px] border-t border-b border-[#DDD4CA] py-2">
+                <span class="text-[#6B645D]">Current home</span>
+                <span class="font-semibold">Olavide 12 · Room #35</span>
+              </div>
+              ${field("Move-out date", "10 Jan 2027", "📅")}
+              ${field("What’s changing?", "Moving to another city", "▾")}
+              ${field("Destination city", "Paris", "▾")}
+              ${field("Workplace or neighbourhood (optional)", "Porte de Vincennes")}
+              <div>
+                <p class="text-[11px] font-semibold mb-1">Anything you’d like us to know? (optional)</p>
+                <div class="bg-white border border-[#DDD4CA] rounded-lg px-3 py-2 text-xs h-10">New job opportunity</div>
+              </div>
+              <button ${i ? `onclick="goToScreen('matches')"` : ""} class="cohabs-pill-cta cohabs-serif w-full py-3 text-sm font-medium">
+                Submit notice &amp; see next steps →
+              </button>
             </div>
+            ${bottomNav("you")}
+          `;
+        }
 
-            <div class="flex items-center justify-between pt-0.5">
-              <h3 class="text-xs font-semibold">Matched Cohabs homes in Paris</h3>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#BEE3CE]">3 MATCHES</span>
-            </div>
-
-            <div class="bg-white border border-[#DDD4CA] overflow-hidden">
-              ${interiorArt("paris")}
-              <div class="p-3.5 space-y-2.5">
-                <div>
-                  <h4 class="cohabs-serif text-xl leading-tight">Saint Maur 55 · Room #8</h4>
-                  <p class="text-[11px] text-[#5A544E] mt-0.5">11th, Paris · €930 / mo · 9 m² · Private shower</p>
-                  <p class="text-[11px] font-medium text-[#0B7D4B] mt-1">Available 9 Jan 2027 · Fits your move-out date</p>
+        if (key === "matches") {
+          const MATCHES = [
+            { house: "Saint Maur 55", room: "Room #8", vibe: "Calm", rent: "€930", avail: "9 Jan 2027", score: 82, s: [100, 100, 29, 100], km: "2.0" },
+            { house: "Belleville 56", room: "Room #20", vibe: "Lively", rent: "€1,050", avail: "7 Jan 2027", score: 77, s: [80, 100, 47, 82], km: "2.9" },
+            { house: "Charonne 27", room: "Room #1", vibe: "Cosy", rent: "€910", avail: "20 Dec 2026", score: 73, s: [100, 78, 29, 82], km: "2.4" },
+          ];
+          const labels = ["Budget", "Dates", "Vibe", "Proximity"];
+          const card = (m, idx) => {
+            const first = idx === 0;
+            const confirming = first && state.inesConfirming;
+            const action = confirming
+              ? `
+                <p class="text-[11px] text-[#4A4540] leading-snug">Confirm this transfer? Your profile and deposit carry over, and your current room enters the cascade.</p>
+                <div class="flex gap-2">
+                  <button ${i ? `onclick="cancelInesTransfer()"` : ""} class="cohabs-pill-secondary cohabs-serif flex-1 py-2 text-sm">Cancel</button>
+                  <button ${i ? `onclick="goToScreen('signed')"` : ""} class="cohabs-pill-cta cohabs-serif flex-1 py-2 text-sm font-medium">Confirm room swap</button>
+                </div>`
+              : `
+                <button ${i && first ? `onclick="startInesTransfer()"` : ""} class="${first ? "cohabs-pill-cta" : "cohabs-pill-secondary"} cohabs-serif w-full py-2.5 text-sm font-medium">
+                  1-Click Express Transfer
+                </button>`;
+            return `
+              <div class="bg-white border ${first ? "border-[#111111]" : "border-[#DDD4CA]"} rounded-xl p-3.5 space-y-2.5">
+                <div class="flex items-start justify-between">
+                  <div>
+                    <p class="text-[10px] font-semibold uppercase tracking-wider text-[#6B645D]">Match 0${idx + 1}</p>
+                    <h4 class="cohabs-serif text-xl leading-tight">${m.house}</h4>
+                    <p class="text-[11px] text-[#5A544E]">${m.room} · ${m.vibe} · <strong class="text-[#121212]">${m.rent}</strong> / mo</p>
+                    <p class="text-[11px] font-medium text-[#0B7D4B] mt-0.5">Available ${m.avail}</p>
+                  </div>
+                  <div class="text-right">
+                    <span class="cohabs-serif text-[28px] leading-none">${m.score}</span><span class="text-[10px] text-[#6B645D]">/100</span>
+                  </div>
+                </div>
+                <div class="grid grid-cols-4 gap-1 text-center border-t border-b border-[#DDD4CA] py-1.5">
+                  ${labels.map((l, k) => `<div><p class="text-[9px] uppercase tracking-wide text-[#6B645D]">${l}</p><p class="text-xs font-semibold">${m.s[k]}</p></div>`).join("")}
                 </div>
                 <div class="flex flex-wrap gap-1.5">
-                  <span class="cohabs-pill-secondary cohabs-serif px-2.5 py-0.5 text-[11px]">Calm vibe</span>
-                  <span class="cohabs-pill-secondary cohabs-serif px-2.5 py-0.5 text-[11px]">14 min to Station F</span>
-                  <span class="cohabs-pill-secondary cohabs-serif px-2.5 py-0.5 text-[11px]">Within budget</span>
+                  <span class="cohabs-pill-secondary cohabs-serif px-2.5 py-0.5 text-[11px]">≈ ${m.km} km from Porte de Vincennes</span>
+                  <span class="cohabs-pill-secondary cohabs-serif px-2.5 py-0.5 text-[11px]">Shared interest: Art</span>
                 </div>
-                <button ${i ? `onclick="goToStep(4)"` : ""} class="cohabs-pill-cta cohabs-serif w-full py-2.5 text-sm font-medium">
-                  1-Click Express Transfer
-                </button>
+                ${action}
+              </div>`;
+          };
+          return `
+            ${header}
+            <div class="screen-scroll flex-1 px-4 pt-3 pb-4 space-y-3">
+              <div class="bg-[#FEFF77] border border-[#111111] rounded-xl p-3">
+                <p class="text-[10px] font-semibold uppercase tracking-wider">Notice saved</p>
+                <p class="cohabs-serif text-lg leading-tight mt-0.5">Your notice is saved.</p>
+                <p class="text-[11px] mt-0.5">Leaving Olavide 12 #35 on 10 Jan 2027 · Moving to Paris</p>
               </div>
+              <div class="flex items-center justify-between pt-0.5">
+                <div>
+                  <p class="text-[10px] font-semibold uppercase tracking-wider text-[#6B645D]">Your next chapter</p>
+                  <h3 class="cohabs-serif text-lg leading-tight">3 matches worth exploring</h3>
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#BEE3CE]">PARIS</span>
+              </div>
+              <p class="text-[10px] text-[#6B645D] -mt-1">Scores combine budget, move-in timing, house vibe and workplace proximity.</p>
+              ${MATCHES.map(card).join("")}
             </div>
+            ${bottomNav("you")}
+          `;
+        }
+
+        return `
+          ${header}
+          <div class="screen-scroll flex-1 px-4 pt-3 pb-4 space-y-3">
+            ${intro}
+            <div class="bg-[#D9DFE8] border border-[#111111] rounded-xl p-3">
+              <p class="text-[10px] font-semibold uppercase tracking-wider">Express transfer eligibility</p>
+              <p class="cohabs-serif text-base leading-tight mt-0.5">6-month cooldown active</p>
+              <p class="text-[11px] text-[#2F3440] mt-0.5">Book a 15-min switch call before another transfer. Express eligibility returns 10 Jun 2027.</p>
+            </div>
+            <div class="bg-[#FEFF77] border border-[#111111] rounded-xl p-4 space-y-2">
+              <p class="text-[10px] font-semibold uppercase tracking-wider">Transfer confirmed</p>
+              <h3 class="cohabs-serif text-[24px] leading-tight">Your new lease is signed.</h3>
+              <div class="bg-white/70 border border-[#111111]/20 rounded-lg p-2.5 text-[11px] space-y-1">
+                <div class="flex justify-between"><span class="text-[#4A4540]">New home</span><span class="font-semibold">Saint Maur 55 · Room #8</span></div>
+                <div class="flex justify-between"><span class="text-[#4A4540]">Starts</span><span class="font-semibold">10 Jan 2027</span></div>
+                <div class="flex justify-between"><span class="text-[#4A4540]">Deposit</span><span class="font-semibold">Carried over</span></div>
+              </div>
+              <p class="text-[11px]">A second upcoming lease can’t be booked while this one is pending.</p>
+            </div>
+            <button ${i ? `onclick="goToScreen('transfer')"` : ""} class="cohabs-pill-cta cohabs-serif w-full py-3 text-sm font-medium">
+              View your transfer &amp; house updates →
+            </button>
           </div>
           ${bottomNav("you")}
         `;
@@ -885,6 +998,16 @@
 
     window.goToStep = (idx) => {
       state.step = idx;
+      state.inesConfirming = false;
+      render();
+    };
+    window.goToScreen = (key) => goToStep(stepOf(key));
+    window.startInesTransfer = () => {
+      state.inesConfirming = true;
+      render();
+    };
+    window.cancelInesTransfer = () => {
+      state.inesConfirming = false;
       render();
     };
     window.openFromGrid = (idx) => {
@@ -893,11 +1016,11 @@
     };
     window.openRoom = (n) => {
       state.popupRoom = n;
-      state.step = 2;
+      state.step = stepOf("popup");
       render();
     };
     window.closeRoom = () => {
-      state.step = 1;
+      state.step = stepOf("blueprint");
       render();
     };
     window.toggleWatch = (n) => {
@@ -937,6 +1060,7 @@
       state.popupRoom = 35;
       state.chiaraSwapped = false;
       state.emmaSigned = false;
+      state.inesConfirming = false;
       render();
     });
 
