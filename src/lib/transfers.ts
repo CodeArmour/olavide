@@ -2,7 +2,13 @@ import { randomUUID } from "node:crypto";
 import { Prisma } from "@prisma/client";
 import { prisma } from "./prisma";
 import { captureBaselinePatch } from "./demo-reset";
-import { notifyHouseDibs, priorityMembers, workflowId } from "./cascade";
+import {
+  lockTargetRoom,
+  notifyHouseDibs,
+  priorityMembers,
+  pushLiveMarketRoom,
+  workflowId,
+} from "./cascade";
 export class TransferError extends Error {
   constructor(
     public code: string,
@@ -106,7 +112,7 @@ export async function claimHouseDibs(memberId: string, roomId: string) {
       // Serialize a member's outgoing swaps and the target room before reading
       // availability. Every competing claimant must pass through the same lock.
       await tx.$queryRaw`SELECT id FROM members WHERE id = ${memberId} FOR UPDATE`;
-      await tx.$queryRaw`SELECT id FROM rooms WHERE id = ${roomId} FOR UPDATE`;
+      await lockTargetRoom(tx, roomId);
       const cascade = await tx.roomCascade.findFirst({
         where: { roomId },
         orderBy: [{ createdAt: "desc" }, { id: "desc" }],
@@ -298,6 +304,10 @@ export async function claimHouseDibs(memberId: string, roomId: string) {
         },
       });
       await notifyHouseDibs(tx, child, memberId);
+      if (child.stage === "live_market") {
+        await lockTargetRoom(tx, child.roomId);
+        await pushLiveMarketRoom(tx, child);
+      }
       await tx.notification.create({
         data: {
           id: workflowId("notif"),

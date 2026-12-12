@@ -314,3 +314,20 @@ button.blueprint-room:hover, button.blueprint-room:focus-visible { border-color:
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+/* Inbox stays within the viewport while its own history scrolls. */
+.notification-control { position: relative; }
+.notification-inbox { position: absolute; z-index: 40; right: 0; top: calc(100% + 8px); width: min(420px, calc(100vw - 32px)); max-height: min(640px, calc(100dvh - 100px)); overflow: auto; padding: 16px; border: 1px solid var(--portal-black); background: var(--portal-white); box-shadow: 0 12px 32px -12px rgb(0 0 0 / 28%); }
+.notification-inbox header { display: flex; justify-content: space-between; gap: 12px; align-items: center; margin-bottom: 12px; }
+.notification-inbox h2 { font-size: 16px; }
+.notification-inbox p { overflow-wrap: anywhere; }
+.inbox-item { border-top: 1px solid var(--portal-border); padding: 16px 0; margin-top: 12px; }
+.inbox-item h3 { font-size: 14px; }
+.inbox-item--new { border-left: 4px solid var(--portal-yellow); padding-left: 12px; }
+.inbox-item a { display: inline-flex; align-items: center; min-height: 44px; margin-right: 12px; text-decoration: underline; }
+.new-push-room { border: 2px solid var(--portal-black); }
+.new-push-badge { margin: 0; padding: 12px; background: var(--portal-yellow); font: 600 11px var(--font-mono); }
+.market-toolbar { display: flex; gap: 16px; align-items: end; flex-wrap: wrap; margin-bottom: 24px; }
+.market-toolbar label { display: grid; gap: 8px; min-width: 180px; }
+.market-toolbar select { min-height: 44px; border: 1px solid var(--portal-black); padding: 8px 12px; background: var(--portal-white); }
+.market-fast-forward { margin-top: 12px; max-width: 240px; white-space: normal; }
+@media (max-width: 767px) { .notification-inbox { position: fixed; top: 68px; right: 16px; } .market-toolbar > * { width: 100%; } }

@@ -36,6 +36,11 @@ describe("newcomer matched pool", () => {
     const result = await saveNewcomerProfile(profile);
     expect(result.memberId).toBe("usr_02196");
     expect(result.matches.length).toBeGreaterThan(0);
+    expect(
+      result.matches.every((match) =>
+        Boolean(match.proposalId && match.applicationId),
+      ),
+    ).toBe(true);
     expect(result.matches.every((m) => m.cityId === "cty_mad")).toBe(true);
     expect(
       result.matches.every(
