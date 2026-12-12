@@ -23,6 +23,7 @@ const navGroups: readonly NavGroup[] = [
     { label: "Give Notice", href: "/notice", short: "04" },
     { label: "Member Hub", href: "/member", short: "05" },
     { label: "Transfer review", href: "/transfers", short: "06" },
+    { label: "Find a home", href: "/apply", short: "07" },
   ] },
 ];
 
