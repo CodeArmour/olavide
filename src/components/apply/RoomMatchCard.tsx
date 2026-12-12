@@ -7,7 +7,7 @@ export function RoomMatchCard({
 }: Readonly<{
   match: RetentionMatch;
   index: number;
-  onSign?: (match: RetentionMatch) => void;
+  onSign?: (match: RetentionMatch, trigger: HTMLButtonElement) => void;
 }>) {
   return (
     <div className={match.isNewPush ? "new-push-room" : undefined}>
@@ -19,7 +19,7 @@ export function RoomMatchCard({
         <button
           type="button"
           className="apply-primary room-sign-action"
-          onClick={() => onSign(match)}
+          onClick={(event) => onSign(match, event.currentTarget)}
           aria-label={`Apply & Sign room ${match.number} at ${match.houseName}`}
         >
           Apply & Sign →

@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePersona } from "@/lib/persona-context";
 import type { NewcomerInput } from "@/lib/newcomers";
 import type { RetentionMatch } from "@/lib/notices";
@@ -18,7 +18,8 @@ type Pool = {
 };
 function Workspace({
   initialMemberId,
-}: Readonly<{ initialMemberId: string | null }>) {
+  focusFallback,
+}: Readonly<{ initialMemberId: string | null; focusFallback: () => void }>) {
   const [memberId, setMemberId] = useState(initialMemberId),
     [pool, setPool] = useState<Pool | null>(null),
     [loading, setLoading] = useState(Boolean(initialMemberId)),
@@ -26,6 +27,7 @@ function Workspace({
     [error, setError] = useState(""),
     [formKey, setFormKey] = useState(0),
     [retry, setRetry] = useState(0);
+  const signingTrigger = useRef<HTMLButtonElement | null>(null);
   const [signing, setSigning] = useState<RetentionMatch | null>(null);
   useEffect(() => {
     const saved = new URLSearchParams(window.location.search).get("applicant");
@@ -156,7 +158,10 @@ function Workspace({
         <RoomPool
           matches={pool.matches}
           locationSource={pool.geocode?.source}
-          onSign={setSigning}
+          onSign={(match, trigger) => {
+            signingTrigger.current = trigger;
+            setSigning(match);
+          }}
         />
       )}
       {signing && memberId && pool?.profile && (
@@ -166,6 +171,11 @@ function Workspace({
           contact={pool.profile}
           match={signing}
           onClose={() => setSigning(null)}
+          onRestoreFocus={(useFallback) => {
+            if (!useFallback && signingTrigger.current?.isConnected)
+              signingTrigger.current.focus();
+            else focusFallback();
+          }}
           onRefresh={() => setRetry((r) => r + 1)}
         />
       )}
@@ -181,13 +191,16 @@ function Workspace({
   );
 }
 export default function ApplyPage() {
+  const applicationHeading = useRef<HTMLHeadingElement>(null);
   const { selectedPersona } = usePersona();
   return (
     <section className="member-page">
       <header className="member-page-header">
         <div>
           <p className="eyebrow">NEWCOMER / FIND YOUR PEOPLE</p>
-          <h1>Your home. Your people.</h1>
+          <h1 ref={applicationHeading} tabIndex={-1}>
+            Your home. Your people.
+          </h1>
           <p className="member-page-header__lede">
             A room is only the beginning. Find the house that feels like you.
           </p>
@@ -195,6 +208,7 @@ export default function ApplyPage() {
       </header>
       <Workspace
         key={selectedPersona.id}
+        focusFallback={() => applicationHeading.current?.focus()}
         initialMemberId={
           selectedPersona.kind === "newcomer" ? selectedPersona.memberId : null
         }

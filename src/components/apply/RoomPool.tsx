@@ -7,7 +7,7 @@ export function RoomPool({
 }: Readonly<{
   matches: RetentionMatch[];
   locationSource?: string | null;
-  onSign?: (match: RetentionMatch) => void;
+  onSign?: (match: RetentionMatch, trigger: HTMLButtonElement) => void;
 }>) {
   return (
     <section className="apply-pool" aria-labelledby="pool-heading">
