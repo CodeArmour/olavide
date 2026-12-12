@@ -15,7 +15,7 @@ type NavGroup = { label: string; items: readonly NavItem[] };
 
 const navGroups: readonly NavGroup[] = [
   { label: "Workspace", items: [
-    { label: "Overview", href: "/", short: "01" },
+    { label: "Overview", href: "/ops", short: "01" },
     { label: "House Dibs", href: "/house-dibs", short: "02" },
     { label: "Live Market", href: "/market", short: "03" },
   ] },

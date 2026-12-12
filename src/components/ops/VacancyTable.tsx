@@ -1,0 +1,46 @@
+import type { OpsRoomRow, VacancyStage } from "@/lib/ops-queries";
+
+const stageLabels: Record<VacancyStage, string> = {
+  house_dibs: "House Dibs",
+  live_market: "Live Market",
+  attributed: "Attributed",
+  empty_now: "Empty now",
+  expiring: "Expiring",
+};
+
+const currency = new Intl.NumberFormat("en-GB", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
+
+function availabilityLabel(row: OpsRoomRow) {
+  if (row.stage === "empty_now") return "Ready now";
+  if (row.countdownDays === null) return "Date pending";
+  if (row.countdownDays === 0) return "Available today";
+  return `In ${row.countdownDays}d`;
+}
+
+export function VacancyTable({ rows }: Readonly<{ rows: OpsRoomRow[] }>) {
+  return (
+    <div className="ops-table-wrap">
+      <table className="ops-table">
+        <caption className="sr-only">Rooms that are empty or approaching availability</caption>
+        <thead>
+          <tr><th scope="col">Room</th><th scope="col">House</th><th scope="col">Stage</th><th scope="col">Availability</th><th scope="col">Rent</th><th scope="col">Candidates</th></tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row.roomId}>
+              <th scope="row">
+                <span className="ops-room-id">#{row.roomNumber ?? "—"}</span>
+                <span className="ops-room-meta">Floor {row.floor ?? "—"} · {row.category ?? "Room"}</span>
+              </th>
+              <td><span className="ops-house-name">{row.houseName}</span><span className="ops-room-meta">{row.cityName}{row.district ? ` · ${row.district}` : ""}</span></td>
+              <td><span className={`ops-stage ops-stage--${row.stage}`}>{stageLabels[row.stage]}</span>{row.priorityClaimCount > 0 && <span className="ops-room-meta">{row.priorityClaimCount} priority claim{row.priorityClaimCount === 1 ? "" : "s"}</span>}</td>
+              <td><span className="ops-availability">{availabilityLabel(row)}</span><span className="ops-room-meta">{row.availabilityDate ?? row.activeLeaseEnd ?? "No date"}</span></td>
+              <td className="ops-table__number">{row.rent === null ? "—" : currency.format(row.rent)}</td>
+              <td className="ops-table__number"><strong>{row.candidateCount}</strong><span className="ops-room-meta">tracked</span></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
