@@ -1,4 +1,5 @@
 import { ReviewQueue } from "@/components/ops/ReviewQueue";
+import { EmployeeOnly } from "@/components/shell/EmployeeOnly";
 export default function TransfersPage() {
-  return <ReviewQueue />;
+  return <EmployeeOnly><ReviewQueue /></EmployeeOnly>;
 }

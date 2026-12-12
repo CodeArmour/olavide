@@ -34,7 +34,7 @@ function isActivePath(pathname: string, href: string) {
 export function AppShell({ children }: Readonly<{ children: React.ReactNode }>) {
   const pathname = usePathname();
   const { reloadPersonas, selectedPersona, isLoading } = usePersona();
-  const canViewOverview = !isLoading && selectedPersona.kind === "ops";
+  const canViewEmployeePages = !isLoading && selectedPersona.kind === "ops";
   const [mobileOpen, setMobileOpen] = useState(false);
   const [demoRevision, setDemoRevision] = useState(0);
   const [connectionState, setConnectionState] = useState<ConnectionState>("checking");
@@ -88,7 +88,7 @@ export function AppShell({ children }: Readonly<{ children: React.ReactNode }>) 
         <nav className="sidebar-nav" aria-label="Workspace navigation">
           {navGroups.map((group) => <div className="nav-group" key={group.label}>
             <p className="nav-group__label">{group.label}</p>
-            {group.items.filter((item) => item.href !== "/ops" || canViewOverview).map((item) => {
+            {group.items.filter((item) => !["/ops", "/transfers"].includes(item.href) || canViewEmployeePages).map((item) => {
               const active = isActivePath(pathname, item.href);
               return <a className={`nav-item${active ? " nav-item--active" : ""}`} href={item.href} key={item.href} aria-current={active ? "page" : undefined} onClick={() => closeMobileNav()}>
                 <span className="nav-item__short" aria-hidden="true">{item.short}</span><span>{item.label}</span>
