@@ -271,19 +271,22 @@ export async function notifyHouseDibs(
   );
   const first = claims[0];
   const recipients = first ? [first.memberId] : [...new Set(ids)];
-  for (const memberId of recipients) {
-    if (
-      await tx.notification.findFirst({
-        where: {
-          memberId,
-          cascadeId: cascade.id,
-          type: { in: ["house_dibs_priority", "house_dibs_open"] },
-        },
-      })
-    )
-      continue;
-    await tx.notification.create({
-      data: {
+  if (recipients.length) {
+    // Two database round trips instead of a lookup and insert per housemate.
+    // Keep deduplication inside the caller's locked transaction so retries
+    // preserve FIFO priority and never create repeated recipient notifications.
+    const existing = await tx.notification.findMany({
+      where: {
+        memberId: { in: recipients },
+        cascadeId: cascade.id,
+        type: { in: ["house_dibs_priority", "house_dibs_open"] },
+      },
+      select: { memberId: true },
+    });
+    const notified = new Set(existing.map((n) => n.memberId));
+    const data = recipients
+      .filter((memberId) => !notified.has(memberId))
+      .map((memberId) => ({
         id: workflowId("notif"),
         memberId,
         type: first ? "house_dibs_priority" : "house_dibs_open",
@@ -293,8 +296,8 @@ export async function notifyHouseDibs(
           : "A room in your house is available for a priority swap.",
         roomId: cascade.roomId,
         cascadeId: cascade.id,
-      },
-    });
+      }));
+    if (data.length) await tx.notification.createMany({ data });
   }
   if (first)
     await tx.roomPriorityClaim.update({

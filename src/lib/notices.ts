@@ -229,9 +229,9 @@ export async function getNoticeContext(memberId: string) {
   };
 }
 
-export async function submitNotice(raw: NoticeInput) {
+export async function submitNotice(raw: NoticeInput, client = prisma) {
   const input = noticeSchema.parse(raw);
-  const initial = await prisma.lease.findUnique({
+  const initial = await client.lease.findUnique({
     where: { id: input.leaseId },
   });
   if (
@@ -242,7 +242,7 @@ export async function submitNotice(raw: NoticeInput) {
     !initial.roomId
   )
     throw new NoticeError("INVALID_LEASE", "Choose your current active lease.");
-  const house = await prisma.house.findUniqueOrThrow({
+  const house = await client.house.findUniqueOrThrow({
     where: { id: initial.houseId },
   });
   if (input.reason === "moving_city" && input.targetCityId === house.cityId)
@@ -256,7 +256,7 @@ export async function submitNotice(raw: NoticeInput) {
         input.reason === "moving_city" ? input.targetCityId! : house.cityId!,
       )
     : null;
-  return prisma.$transaction(
+  return client.$transaction(
     async (tx) => {
       // Lock the source lease before duplicate checks; concurrent retries must not
       // create multiple notices or House Dibs windows for the same departure.
@@ -377,7 +377,10 @@ export async function submitNotice(raw: NoticeInput) {
       return { notice, cascade, matches, geocode: workplace };
     },
     {
-      timeout: 15000,
+      // Hosted MySQL latency must not roll back a valid notice halfway through
+      // the atomic notice, House Dibs notifications and retention proposals.
+      maxWait: 10000,
+      timeout: 30000,
       isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted,
     },
   );

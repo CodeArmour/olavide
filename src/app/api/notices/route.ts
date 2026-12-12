@@ -6,6 +6,8 @@ import {
   submitNotice,
 } from "../../../lib/notices";
 export const dynamic = "force-dynamic";
+// Cover initial reads/geocoding, connection acquisition and the notice commit.
+export const maxDuration = 60;
 export async function GET(request: Request) {
   const memberId = new URL(request.url).searchParams.get("memberId");
   if (!memberId || memberId.length > 16)
