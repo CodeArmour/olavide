@@ -16,6 +16,7 @@ export default defineConfig({
     "reset-after-demo.spec.ts",
     "responsive.spec.ts",
     "accessibility.spec.ts",
+    "overview-access.spec.ts",
   ],
   workers: 1,
   fullyParallel: false,
