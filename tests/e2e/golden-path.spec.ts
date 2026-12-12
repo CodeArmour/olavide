@@ -107,6 +107,15 @@ test("Ines → Chiara → Emma completes from the UI with exactly two Olavide at
   ).toContainText("Olavide 12");
   await page.keyboard.press("Escape");
   await page
+    .getByRole("button", { name: "Next · House vibe →", exact: true })
+    .click();
+  await page
+    .getByRole("button", {
+      name: "Save preferences & find rooms →",
+      exact: true,
+    })
+    .click();
+  await page
     .getByRole("button", {
       name: "Apply & Sign room 18 at Olavide 12",
       exact: true,

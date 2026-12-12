@@ -62,6 +62,20 @@ export class NewcomerError extends Error {
 const shortId = (prefix: string) =>
   `${prefix}_demo_${randomUUID().replaceAll("-", "").slice(0, 7)}`;
 
+const EMMA_DEFAULT_MEMBER_ID = "usr_02196";
+const EMMA_BASELINE_APPLICATION_ID = "app_02196";
+const EMMA_DEFAULT_PREFERENCES = {
+  cityId: "cty_mad" as const,
+  budgetMin: 600,
+  budgetMax: 1200,
+  moveinDate: "2027-01-10",
+  durationMonths: 6,
+  desiredAtmosphere: "Lively",
+  interests: ["Art", "Cooking"],
+  workplaceAddress: "",
+  freeTextVibe: "",
+};
+
 export async function getNewcomerPool(
   memberId: string,
   client: Prisma.TransactionClient = prisma,
@@ -83,7 +97,17 @@ export async function getNewcomerPool(
     return {
       memberId,
       matches: [] as RetentionMatch[],
-      profile: null,
+      profile:
+        memberId === EMMA_DEFAULT_MEMBER_ID
+          ? {
+              memberId,
+              firstName: member.firstName ?? "Emma",
+              lastName: member.lastName ?? "Dupont",
+              email: member.email ?? "emma.dupont@example.com",
+              ...EMMA_DEFAULT_PREFERENCES,
+              preferredRoomType: "",
+            }
+          : null,
       geocode: null,
     };
   const application = await client.application.findUnique({
@@ -131,31 +155,44 @@ export async function getNewcomerPool(
       },
     },
   });
-  const interests = Array.isArray(preference.interests)
-    ? preference.interests.filter((i): i is string => typeof i === "string")
-    : [];
-  const moveinDate = (application.moveinDate ?? new Date())
-    .toISOString()
-    .slice(0, 10);
+  const isDefaultEmmaBaseline =
+    memberId === EMMA_DEFAULT_MEMBER_ID &&
+    application.id === EMMA_BASELINE_APPLICATION_ID;
+  const interests = isDefaultEmmaBaseline
+    ? [...EMMA_DEFAULT_PREFERENCES.interests]
+    : Array.isArray(preference.interests)
+      ? preference.interests.filter((i): i is string => typeof i === "string")
+      : [];
+  const moveinDate = isDefaultEmmaBaseline
+    ? EMMA_DEFAULT_PREFERENCES.moveinDate
+    : (application.moveinDate ?? new Date()).toISOString().slice(0, 10);
   const workplace =
-    preference.workplaceLat !== null && preference.workplaceLng !== null
+    !isDefaultEmmaBaseline &&
+    preference.workplaceLat !== null &&
+    preference.workplaceLng !== null
       ? {
           lat: Number(preference.workplaceLat),
           lng: Number(preference.workplaceLng),
         }
       : undefined;
   const candidate = {
-    budgetMin: Number(application.budgetMin ?? 0),
-    budgetMax: Number(application.budgetMax ?? 1000),
+    budgetMin: isDefaultEmmaBaseline
+      ? EMMA_DEFAULT_PREFERENCES.budgetMin
+      : Number(application.budgetMin ?? 0),
+    budgetMax: isDefaultEmmaBaseline
+      ? EMMA_DEFAULT_PREFERENCES.budgetMax
+      : Number(application.budgetMax ?? 1000),
     moveinDate,
-    desiredAtmosphere:
-      ({ warm: "Cosy", social: "Lively" } as Record<string, string>)[
-        preference.desiredAtmosphere?.toLowerCase() ?? ""
-      ] ??
-      ["Lively", "Cosy", "Creative", "Professional", "Calm"].find(
-        (v) => v.toLowerCase() === preference.desiredAtmosphere?.toLowerCase(),
-      ) ??
-      "Lively",
+    desiredAtmosphere: isDefaultEmmaBaseline
+      ? EMMA_DEFAULT_PREFERENCES.desiredAtmosphere
+      : (({ warm: "Cosy", social: "Lively" } as Record<string, string>)[
+          preference.desiredAtmosphere?.toLowerCase() ?? ""
+        ] ??
+        ["Lively", "Cosy", "Creative", "Professional", "Calm"].find(
+          (v) =>
+            v.toLowerCase() === preference.desiredAtmosphere?.toLowerCase(),
+        ) ??
+        "Lively"),
     interests,
     workplace,
   };
@@ -254,11 +291,17 @@ export async function getNewcomerPool(
       budgetMin: candidate.budgetMin,
       budgetMax: candidate.budgetMax,
       moveinDate,
-      durationMonths: application.durationMonths ?? 6,
+      durationMonths: isDefaultEmmaBaseline
+        ? EMMA_DEFAULT_PREFERENCES.durationMonths
+        : (application.durationMonths ?? 6),
       desiredAtmosphere: candidate.desiredAtmosphere,
       interests,
-      workplaceAddress: preference.workplaceAddress ?? "",
-      freeTextVibe: preference.freeTextVibe ?? "",
+      workplaceAddress: isDefaultEmmaBaseline
+        ? EMMA_DEFAULT_PREFERENCES.workplaceAddress
+        : (preference.workplaceAddress ?? ""),
+      freeTextVibe: isDefaultEmmaBaseline
+        ? EMMA_DEFAULT_PREFERENCES.freeTextVibe
+        : (preference.freeTextVibe ?? ""),
       preferredRoomType: application.preferredRoomType ?? "",
     },
   };

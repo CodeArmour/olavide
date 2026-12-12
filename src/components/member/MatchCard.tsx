@@ -5,6 +5,7 @@ import type { RetentionMatch } from "../../lib/notices";
 export function MatchCard({
   match,
   index,
+  highlight = false,
   memberId,
   eligibility,
   disabled,
@@ -12,13 +13,16 @@ export function MatchCard({
 }: Readonly<{
   match: RetentionMatch;
   index: number;
+  highlight?: boolean;
   memberId?: string;
   eligibility?: TransferEligibility;
   disabled?: boolean;
   onComplete?: () => Promise<void>;
 }>) {
   return (
-    <article className="notice-match">
+    <article
+      className={`notice-match${highlight ? " notice-match--highlight" : ""}`}
+    >
       <header>
         <span className="eyebrow">
           MATCH {String(index + 1).padStart(2, "0")}
