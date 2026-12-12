@@ -173,6 +173,8 @@ export default function OpsPage() {
         </div>
       </header>
 
+      <a className="notice-entry" href="/transfers"><span>Transfer requests needing an employee decision</span><strong>Open Human Review Queue →</strong></a>
+
       {overviewLoading && (
         <div className="ops-loading" role="status">
           Loading portfolio KPIs…

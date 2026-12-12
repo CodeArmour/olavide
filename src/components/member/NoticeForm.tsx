@@ -2,6 +2,10 @@
 import React, { useEffect, useState } from "react";
 import type { NoticeReason } from "../../lib/matchmaker";
 import type { RetentionMatch } from "../../lib/notices";
+import {
+  TransferEligibilityPanel,
+  useMemberTransferState,
+} from "./TransferEligibilityPanel";
 import { MatchCard } from "./MatchCard";
 type Context = {
   lease: {
@@ -21,6 +25,7 @@ type Result = {
   geocode: { source: string } | null;
 };
 export function NoticeForm({ memberId }: Readonly<{ memberId: string }>) {
+  const transfer = useMemberTransferState(memberId);
   const [context, setContext] = useState<Context | null>(null);
   const [reason, setReason] = useState<NoticeReason>("moving_city");
   const [result, setResult] = useState<Result | null>(null);
@@ -85,6 +90,7 @@ export function NoticeForm({ memberId }: Readonly<{ memberId: string }>) {
           hours and find alternatives that fit your next chapter.
         </p>
       </header>
+      <TransferEligibilityPanel data={transfer.data} error={transfer.error} />
       {error && (
         <div className="member-state member-state--error" role="alert">
           <p>{error}</p>
@@ -135,7 +141,17 @@ export function NoticeForm({ memberId }: Readonly<{ memberId: string }>) {
             </div>
             <div className="notice-match-grid">
               {result.matches.map((match, index) => (
-                <MatchCard key={match.roomId} match={match} index={index} />
+                <MatchCard
+                  key={match.roomId}
+                  match={match}
+                  index={index}
+                  memberId={memberId}
+                  eligibility={transfer.data?.eligibility}
+                  disabled={
+                    !transfer.data || Boolean(transfer.data.signedLease)
+                  }
+                  onComplete={transfer.reload}
+                />
               ))}
             </div>
           </div>

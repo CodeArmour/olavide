@@ -1,11 +1,7 @@
 import { NextResponse } from "next/server";
+import { ZodError } from "zod";
 import { Prisma } from "@prisma/client";
-import { z } from "zod";
-import { claimHouseDibs, TransferError } from "../../../../lib/transfers";
-const schema = z.object({
-  memberId: z.string().min(1).max(16),
-  roomId: z.string().min(1).max(16),
-});
+import { expressTransfer, TransferError } from "../../../../lib/transfers";
 export async function POST(request: Request) {
   let body;
   try {
@@ -13,18 +9,15 @@ export async function POST(request: Request) {
   } catch {
     return NextResponse.json({ error: "Invalid JSON." }, { status: 400 });
   }
-  const parsed = schema.safeParse(body);
-  if (!parsed.success)
-    return NextResponse.json(
-      { error: "Choose a member and a room." },
-      { status: 400 },
-    );
   try {
-    return NextResponse.json(
-      await claimHouseDibs(parsed.data.memberId, parsed.data.roomId),
-      { status: 201 },
-    );
+    const result = await expressTransfer(body);
+    return NextResponse.json(result, { status: result.request ? 202 : 201 });
   } catch (error) {
+    if (error instanceof ZodError)
+      return NextResponse.json(
+        { error: "Choose a member, room and valid call time." },
+        { status: 400 },
+      );
     if (error instanceof TransferError)
       return NextResponse.json(
         { error: error.message, code: error.code },
@@ -32,9 +25,11 @@ export async function POST(request: Request) {
           status:
             error.code === "SAME_HOUSE_REQUIRED"
               ? 403
-              : error.code === "REVIEW_REQUIRED"
-                ? 422
-                : 409,
+              : error.code === "NOT_FOUND"
+                ? 404
+                : error.code === "CALL_SLOT_REQUIRED"
+                  ? 400
+                  : 409,
         },
       );
     if (
@@ -44,11 +39,11 @@ export async function POST(request: Request) {
       return NextResponse.json(
         {
           error:
-            "Another claim is being processed. Refresh before trying again.",
+            "Another signer is being processed. Refresh before trying again.",
         },
         { status: 409 },
       );
-    console.error("House Dibs failed", error);
+    console.error("Transfer failed", error);
     return NextResponse.json(
       {
         error: "Transfer is unavailable. Refresh to check the current status.",

@@ -222,6 +222,17 @@ export async function resetDemo(client = prisma) {
 
     await seedPreferences(tx);
     await seedWriteups(tx);
+    // Synthetic completed switch makes the call-booking guardrail demo reachable
+    // without modifying the supplied resident's real lease history.
+    await tx.lease.create({
+      data: {
+        id: "les_demo_cool",
+        memberId: "usr_00010",
+        status: "finished",
+        endType: "switchRoom",
+        endDate: new Date(Date.now() - 30 * 86400000),
+      },
+    });
 
     return {
       restoredPatches,
