@@ -101,6 +101,21 @@ async function restoreBaselinePatches(tx: DemoTransaction) {
   for (const patch of patches) {
     const value = patch.originalValue;
 
+    if (patch.tableName === "applications" && patch.field === "status") {
+      await tx.application.update({
+        where: { id: patch.recordId },
+        data: { status: value },
+      });
+      continue;
+    }
+    if (patch.tableName === "members" && patch.field === "employment") {
+      await tx.member.update({
+        where: { id: patch.recordId },
+        data: { employment: value },
+      });
+      continue;
+    }
+
     if (patch.tableName === "rooms" && patch.field === "availabilityDate") {
       await tx.room.update({
         where: { id: patch.recordId },

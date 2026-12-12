@@ -1,5 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { Prisma } from "@prisma/client";
+import type { Room, RoomCascade } from "@prisma/client";
+import { z } from "zod";
+import { getNewcomerPool } from "./newcomers";
 import { prisma } from "./prisma";
 import { captureBaselinePatch } from "./demo-reset";
 import {
@@ -16,6 +19,283 @@ export class TransferError extends Error {
   ) {
     super(message);
   }
+}
+
+const signingId = z.string().trim().min(1).max(16);
+export const newcomerSignSchema = z.object({
+  memberId: signingId,
+  roomId: signingId,
+  applicationId: signingId,
+  proposalId: z.string().trim().min(1).max(32).optional(),
+  employment: z.enum(["employed", "self_employed", "student", "other"]),
+  idDocumentNumber: z
+    .string()
+    .regex(
+      /^SIMULATED-[A-Z0-9]{4,16}$/,
+      "Use a synthetic SIMULATED- code only.",
+    ),
+  acceptedTerms: z.literal(true),
+});
+export type NewcomerSignInput = z.infer<typeof newcomerSignSchema>;
+
+// Caller holds member → target room locks and validates its own eligibility.
+// Shared by newcomer signing and transfers so proposal expiry stays atomic.
+export async function attributeRoom(
+  tx: Prisma.TransactionClient,
+  input: {
+    memberId: string;
+    room: Room;
+    availableFrom: Date;
+    deposit: Prisma.Decimal | null;
+    cascade: RoomCascade | null;
+    proposalId?: string;
+  },
+) {
+  const { memberId, room, availableFrom } = input;
+  const lease = await tx.lease.create({
+    data: {
+      id: `les_demo_${randomUUID().replaceAll("-", "").slice(0, 7)}`,
+      memberId,
+      roomId: room.id,
+      houseId: room.houseId,
+      status: "signed",
+      signatureDate: new Date(),
+      startDate: availableFrom,
+      moveInDate: availableFrom,
+      rentAmount: room.rent,
+      depositAmount: input.deposit,
+    },
+  });
+  const attribution = {
+    stage: "attributed",
+    attributedToMemberId: memberId,
+    newLeaseId: lease.id,
+  };
+  const cascade = input.cascade
+    ? await tx.roomCascade.update({
+        where: { id: input.cascade.id },
+        data: attribution,
+      })
+    : await tx.roomCascade.create({
+        data: {
+          id: workflowId("cascade"),
+          roomId: room.id,
+          houseId: room.houseId!,
+          hopCount: 0,
+          availableFrom,
+          ...attribution,
+        },
+      });
+  const pending = {
+    roomId: room.id,
+    status: { in: ["proposed", "viewed", "accepted"] },
+  };
+  const losers = await tx.roomProposal.findMany({
+    where: { ...pending, memberId: { not: memberId } },
+  });
+  await tx.roomProposal.updateMany({
+    where: pending,
+    data: { status: "expired_taken" },
+  });
+  if (input.proposalId)
+    await tx.roomProposal.update({
+      where: { id: input.proposalId },
+      data: { status: "signed", cascadeId: cascade.id },
+    });
+  for (const loserId of new Set(losers.map((p) => p.memberId)))
+    await tx.notification.create({
+      data: {
+        id: workflowId("notif"),
+        memberId: loserId,
+        roomId: room.id,
+        cascadeId: cascade.id,
+        type: "room_taken",
+        title: "Room was just claimed",
+        body: `Room #${room.number} has been signed by another applicant. Return to your room pool to find another match.`,
+      },
+    });
+  return { lease, cascadeId: cascade.id };
+}
+
+export async function signAsNewcomer(raw: NewcomerSignInput) {
+  const input = newcomerSignSchema.parse(raw);
+  return prisma.$transaction(
+    async (tx) => {
+      // Keep the same order as House Dibs and market transfers. Read committed
+      // ensures a waiting signer observes the winner after acquiring the lock.
+      await tx.$queryRaw`SELECT id FROM members WHERE id = ${input.memberId} FOR UPDATE`;
+      await lockTargetRoom(tx, input.roomId);
+      const member = await tx.member.findUnique({
+        where: { id: input.memberId },
+      });
+      const room = await tx.room.findUnique({ where: { id: input.roomId } });
+      if (!member || !room)
+        throw new TransferError(
+          "NOT_FOUND",
+          "Applicant or room no longer exists.",
+        );
+      const cascade = await tx.roomCascade.findFirst({
+        where: { roomId: room.id },
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      });
+      if (
+        cascade?.stage === "attributed" ||
+        (await tx.lease.findFirst({
+          where: { roomId: room.id, status: "signed" },
+        }))
+      )
+        throw new TransferError(
+          "ROOM_TAKEN",
+          "Room was just claimed. Return to your pool for another match.",
+        );
+      if (
+        await tx.lease.findFirst({
+          where: { memberId: member.id, status: { in: ["active", "signed"] } },
+        })
+      )
+        throw new TransferError(
+          "RESIDENT_PROFILE",
+          "Current residents use the Member Hub.",
+        );
+      const application = await tx.application.findUnique({
+        where: { id: input.applicationId },
+      });
+      const preference = await tx.applicantPreference.findFirst({
+        where: { memberId: member.id },
+        orderBy: { updatedAt: "desc" },
+      });
+      if (
+        !application ||
+        application.memberId !== member.id ||
+        preference?.applicationId !== application.id ||
+        !["pending", "open", "nurture"].includes(
+          application.status?.toLowerCase() ?? "",
+        )
+      )
+        throw new TransferError(
+          "INVALID_APPLICATION",
+          "Save an open application before signing this room.",
+        );
+      const house = room.houseId
+        ? await tx.house.findUnique({ where: { id: room.houseId } })
+        : null;
+      if (
+        !house ||
+        house.cityId !== application.cityId ||
+        house.cityId !== preference.cityId ||
+        room.isOffMarket ||
+        room.rent === null ||
+        (cascade && cascade.stage !== "live_market")
+      )
+        throw new TransferError(
+          "ROOM_UNAVAILABLE",
+          "This room is no longer available in your city pool.",
+        );
+      const match = (await getNewcomerPool(member.id, tx)).matches.find(
+        (m) => m.roomId === room.id,
+      );
+      if (!match)
+        throw new TransferError(
+          "ROOM_UNAVAILABLE",
+          "Refresh your pool to choose an available room.",
+        );
+      let proposal = input.proposalId
+        ? await tx.roomProposal.findUnique({ where: { id: input.proposalId } })
+        : await tx.roomProposal.findFirst({
+            where: {
+              memberId: member.id,
+              applicationId: application.id,
+              roomId: room.id,
+              status: { in: ["proposed", "viewed", "accepted"] },
+            },
+          });
+      if (
+        (input.proposalId && !proposal) ||
+        (proposal &&
+          (proposal.memberId !== member.id ||
+            proposal.roomId !== room.id ||
+            proposal.applicationId !== application.id ||
+            !["proposed", "viewed", "accepted"].includes(proposal.status)))
+      )
+        throw new TransferError(
+          "INVALID_PROPOSAL",
+          "This offer changed. Refresh your pool before signing.",
+        );
+      // Seeded applicants may browse before form proposals exist; persist the
+      // current validated match rather than trusting a client-supplied snapshot.
+      if (!proposal)
+        proposal = await tx.roomProposal.create({
+          data: {
+            id: workflowId("offer"),
+            memberId: member.id,
+            applicationId: application.id,
+            roomId: room.id,
+            cascadeId: cascade?.id,
+            source: "newcomer_form",
+            status: "proposed",
+            matchScore: match.totalScore,
+            scoreBreakdown: { ...match.breakdown },
+            distanceKm: match.distanceKm,
+            aiReason: match.aiReason,
+          },
+        });
+      const availableFrom = new Date(
+        Math.max(
+          Date.parse(match.availableFrom),
+          application.moveinDate?.getTime() ?? 0,
+          new Date().setUTCHours(0, 0, 0, 0),
+        ),
+      );
+      await captureBaselinePatch(tx, {
+        id: workflowId("patch"),
+        tableName: "applications",
+        recordId: application.id,
+        field: "status",
+        originalValue: application.status,
+      });
+      await captureBaselinePatch(tx, {
+        id: workflowId("patch"),
+        tableName: "members",
+        recordId: member.id,
+        field: "employment",
+        originalValue: member.employment,
+      });
+      // Simulation code is deliberately validated then discarded; no identity
+      // document, upload or document identifier is stored in this prototype.
+      await tx.member.update({
+        where: { id: member.id },
+        data: { employment: input.employment },
+      });
+      const result = await attributeRoom(tx, {
+        memberId: member.id,
+        room,
+        availableFrom,
+        deposit: room.deposit,
+        cascade,
+        proposalId: proposal.id,
+      });
+      await tx.application.update({
+        where: { id: application.id },
+        data: { status: "won" },
+      });
+      await tx.notification.create({
+        data: {
+          id: workflowId("notif"),
+          memberId: member.id,
+          roomId: room.id,
+          cascadeId: result.cascadeId,
+          type: "lease_signed",
+          title: `Room #${room.number} is yours`,
+          body: `Your simulated signed lease starts ${availableFrom.toISOString().slice(0, 10)}.`,
+        },
+      });
+      return result;
+    },
+    {
+      isolationLevel: Prisma.TransactionIsolationLevel.ReadCommitted,
+      timeout: 15000,
+    },
+  );
 }
 
 export async function getMemberDashboard(memberId: string) {
@@ -246,19 +526,12 @@ export async function claimHouseDibs(memberId: string, roomId: string) {
         field: "availabilityDate",
         originalValue: oldRoom.availabilityDate?.toISOString() ?? null,
       });
-      const lease = await tx.lease.create({
-        data: {
-          id: `les_demo_${randomUUID().replaceAll("-", "").slice(0, 7)}`,
-          memberId,
-          roomId,
-          houseId: cascade.houseId,
-          status: "signed",
-          signatureDate: new Date(),
-          startDate: available,
-          moveInDate: available,
-          rentAmount: room.rent,
-          depositAmount: old.depositAmount,
-        },
+      const { lease } = await attributeRoom(tx, {
+        memberId,
+        room,
+        availableFrom: available,
+        deposit: old.depositAmount,
+        cascade,
       });
       await tx.lease.update({
         where: { id: old.id },
@@ -268,25 +541,9 @@ export async function claimHouseDibs(memberId: string, roomId: string) {
         where: { id: oldRoom.id },
         data: { availabilityDate: available },
       });
-      await tx.roomCascade.update({
-        where: { id: cascade.id },
-        data: {
-          stage: "attributed",
-          attributedToMemberId: memberId,
-          newLeaseId: lease.id,
-        },
-      });
       await tx.roomPriorityClaim.updateMany({
         where: { roomId, memberId, status: { in: ["watching", "notified"] } },
         data: { status: "claimed" },
-      });
-      await tx.roomProposal.updateMany({
-        where: {
-          roomId,
-          memberId: { not: memberId },
-          status: { in: ["proposed", "viewed", "accepted"] },
-        },
-        data: { status: "expired_taken" },
       });
       const hopCount = Math.min(2, cascade.hopCount + 1);
       const child = await tx.roomCascade.create({

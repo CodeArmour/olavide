@@ -25,6 +25,9 @@ export type RetentionMatch = ReturnType<typeof scoreRoom> & {
   cityId: string;
   number: number | null;
   rent: number;
+  monthlyCharges?: number;
+  deposit?: number;
+  moveinDate?: string;
   currency: string;
   availableFrom: string;
   proposalId?: string;

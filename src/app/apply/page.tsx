@@ -8,11 +8,13 @@ import {
   type ProfileFields,
 } from "@/components/apply/PreferencesForm";
 import { RoomPool } from "@/components/apply/RoomPool";
+import { SigningDialog } from "@/components/apply/SigningDialog";
 type Pool = {
   memberId: string;
   matches: RetentionMatch[];
   profile: ProfileFields | null;
   geocode: { source: string } | null;
+  signedLease?: { roomId: string | null; startDate: string | null } | null;
 };
 function Workspace({
   initialMemberId,
@@ -24,6 +26,7 @@ function Workspace({
     [error, setError] = useState(""),
     [formKey, setFormKey] = useState(0),
     [retry, setRetry] = useState(0);
+  const [signing, setSigning] = useState<RetentionMatch | null>(null);
   useEffect(() => {
     const saved = new URLSearchParams(window.location.search).get("applicant");
     if (saved && /^usr_demo_[a-f0-9]{7}$/.test(saved)) setMemberId(saved);
@@ -127,7 +130,15 @@ function Workspace({
           )}
         </div>
       )}
-      {loading ? (
+      {pool?.signedLease ? (
+        <div className="member-state" role="status">
+          <h2>Your lease is signed</h2>
+          <p>
+            Your simulated home is reserved. Move-in:{" "}
+            {pool.signedLease.startDate?.slice(0, 10)}.
+          </p>
+        </div>
+      ) : loading ? (
         <div className="member-state" role="status">
           Loading your saved preferences…
         </div>
@@ -141,10 +152,21 @@ function Workspace({
         />
       )}
       {busy && <p role="status">Scoring available rooms…</p>}
-      {pool && !loading && (
+      {pool && !loading && !pool.signedLease && (
         <RoomPool
           matches={pool.matches}
           locationSource={pool.geocode?.source}
+          onSign={setSigning}
+        />
+      )}
+      {signing && memberId && pool?.profile && (
+        <SigningDialog
+          key={signing.roomId}
+          memberId={memberId}
+          contact={pool.profile}
+          match={signing}
+          onClose={() => setSigning(null)}
+          onRefresh={() => setRetry((r) => r + 1)}
         />
       )}
       <p className="notice-attribution">

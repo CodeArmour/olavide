@@ -3,7 +3,12 @@ import { RoomMatchCard } from "./RoomMatchCard";
 export function RoomPool({
   matches,
   locationSource,
-}: Readonly<{ matches: RetentionMatch[]; locationSource?: string | null }>) {
+  onSign,
+}: Readonly<{
+  matches: RetentionMatch[];
+  locationSource?: string | null;
+  onSign?: (match: RetentionMatch) => void;
+}>) {
   return (
     <section className="apply-pool" aria-labelledby="pool-heading">
       <header>
@@ -30,7 +35,12 @@ export function RoomPool({
       </header>
       <div className="notice-match-grid">
         {matches.map((match, index) => (
-          <RoomMatchCard key={match.roomId} match={match} index={index} />
+          <RoomMatchCard
+            key={match.roomId}
+            match={match}
+            index={index}
+            onSign={onSign}
+          />
         ))}
       </div>
     </section>
