@@ -1,6 +1,7 @@
 import type { RetentionMatch } from "./notices";
 import { prisma } from "./prisma";
 import { getNewcomerPool } from "./newcomers";
+import { priorityMembers } from "./cascade";
 import {
   checkTransferEligibility,
   type TransferEligibility,
@@ -35,30 +36,35 @@ export async function getRoomCandidates(
 ): Promise<CandidatePanelData | null> {
   const room = await prisma.room.findUnique({ where: { id: roomId } });
   if (!room?.houseId) return null;
-  const [house, cascade, signed, claims, proposals, requests] =
-    await Promise.all([
-      prisma.house.findUniqueOrThrow({ where: { id: room.houseId } }),
-      prisma.roomCascade.findFirst({
-        where: { roomId },
-        orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
-      }),
-      prisma.lease.findFirst({ where: { roomId, status: "signed" } }),
-      prisma.roomPriorityClaim.findMany({
-        where: { roomId, status: { in: ["watching", "notified"] } },
-        orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-      }),
-      prisma.roomProposal.findMany({
-        where: { roomId, status: { in: pending } },
-        orderBy: [{ matchScore: "desc" }, { createdAt: "desc" }],
-      }),
-      prisma.transferRequest.findMany({
-        where: {
-          toRoomId: roomId,
-          status: { in: ["pending_review", "call_scheduled"] },
-        },
-        orderBy: { createdAt: "desc" },
-      }),
-    ]);
+  const [house, cascade, signed, proposals, requests] = await Promise.all([
+    prisma.house.findUniqueOrThrow({ where: { id: room.houseId } }),
+    prisma.roomCascade.findFirst({
+      where: { roomId },
+      orderBy: [{ updatedAt: "desc" }, { id: "desc" }],
+    }),
+    prisma.lease.findFirst({ where: { roomId, status: "signed" } }),
+    prisma.roomProposal.findMany({
+      where: { roomId, status: { in: pending } },
+      orderBy: [{ matchScore: "desc" }, { createdAt: "desc" }],
+    }),
+    prisma.transferRequest.findMany({
+      where: {
+        toRoomId: roomId,
+        status: { in: ["pending_review", "call_scheduled"] },
+      },
+      orderBy: { createdAt: "desc" },
+    }),
+  ]);
+  const source = cascade?.sourceLeaseId
+    ? await prisma.lease.findUnique({ where: { id: cascade.sourceLeaseId } })
+    : await prisma.lease.findFirst({ where: { roomId, status: "active" } });
+  // Ops must rank the same departure-filtered FIFO queue used by signing.
+  const { claims } = await priorityMembers(
+    prisma,
+    roomId,
+    room.houseId,
+    source?.memberId ?? null,
+  );
   const profiles = await prisma.applicantPreference.findMany({
     where: { cityId: house.cityId ?? "" },
     orderBy: [{ updatedAt: "desc" }, { id: "asc" }],

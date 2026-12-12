@@ -11,6 +11,45 @@ import { GET } from "../app/api/ops/rooms/[roomId]/candidates/route";
 describe("Ops candidate tiers", () => {
   beforeEach(() => resetDemo());
   afterEach(() => resetDemo());
+  it("skips a watcher who gave notice and shows the next housemate as first", async () => {
+    const other = await prisma.lease.findFirstOrThrow({
+      where: {
+        houseId: "hse_022",
+        status: "active",
+        memberId: { notIn: ["usr_01553", "usr_01598"] },
+      },
+      orderBy: { id: "asc" },
+    });
+    const first = await joinPriorityClaim("usr_01553", "rom_0490");
+    const next = await joinPriorityClaim(other.memberId!, "rom_0490");
+    await prisma.roomPriorityClaim.update({
+      where: { id: first.claimId },
+      data: { createdAt: new Date("2026-12-01T00:00:00Z") },
+    });
+    await prisma.roomPriorityClaim.update({
+      where: { id: next.claimId },
+      data: { createdAt: new Date("2026-12-02T00:00:00Z") },
+    });
+    await submitNotice({
+      memberId: "usr_01553",
+      leaseId: "les_01553",
+      reason: "other",
+      moveoutDate: "2027-01-10",
+    });
+    await submitNotice({
+      memberId: "usr_01598",
+      leaseId: "les_01598",
+      reason: "other",
+      moveoutDate: "2027-01-10",
+    });
+    const result = await getRoomCandidates("rom_0490");
+    expect(result!.tiers[0].candidates).toMatchObject([
+      { memberId: other.memberId, priority: 1, status: "notified" },
+    ]);
+    expect(
+      result!.tiers[0].candidates.some((c) => c.memberId === "usr_01553"),
+    ).toBe(false);
+  });
   it("returns typed HTTP data, 404 for a missing room and 400 for an invalid identifier", async () => {
     const request = new Request(
       "http://localhost/api/ops/rooms/rom_0480/candidates",
